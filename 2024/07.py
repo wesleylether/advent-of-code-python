@@ -1,83 +1,45 @@
-from itertools import product
+import operator
 
+from modules import List, ints, lines
 from modules.advent_of_code import solve
+
+ParsedData = List[List[int]]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    return data.splitlines()
+def parse(data) -> ParsedData:
+    return lines(data).map(ints)
 
 
-def evaluate_expression(expression):
-    tokens = expression.split()
-    result = float(tokens[0])
-
-    i = 1
-    while i < len(tokens):
-        operator = tokens[i]
-        next_number = float(tokens[i + 1])
-
-        if operator == "+":
-            result += next_number
-        elif operator == "*":
-            result *= next_number
-        elif operator == "||":
-            result = float(f"{str(int(result))}{str(int(next_number))}")
-
-        i += 2
-
-    return result
+def concat(a: int, b: int) -> int:
+    return int(f"{a}{b}")
 
 
-def calculate_possibilities(numbers, operators=None):
-    if operators is None:
-        operators = ["+", "*"]
-
-    combinations = product(operators, repeat=len(numbers) - 1)
-
-    results = []
-
-    for combo in combinations:
-        expression = str(numbers[0])
-        for i, operator in enumerate(combo):
-            expression += f" {operator} {numbers[i + 1]}"
-
-        try:
-            result = evaluate_expression(expression)
-            results.append((expression, result))
-        except ZeroDivisionError:
-            results.append((expression, "divide by zero not possible"))
-
-    return results
+def is_solvable(equation: List[int], operators) -> bool:
+    target, first, *numbers = equation
+    results = List(numbers).reduce(
+        lambda values, number: {
+            result
+            for value in values
+            for operation in operators
+            if (result := operation(value, number)) <= target
+        },
+        {first},
+    )
+    return target in results
 
 
-def part_one(data):
-    count = 0
-    for row in data:
-        result, numbers_string = row.split(": ")
-        result = int(result)
-        numbers = list(map(int, numbers_string.split()))
-
-        r1 = calculate_possibilities(numbers)
-        if result in [r for _, r in r1]:
-            count += result
-
-    return count
+def calibration(equations: ParsedData, operators) -> int:
+    return equations.filter(lambda e: is_solvable(e, operators)).map(List.first).sum()
 
 
-def part_two(data):
-    count = 0
-    for row in data:
-        result, numbers_string = row.split(": ")
-        result = int(result)
-        numbers = list(map(int, numbers_string.split()))
+def part_one(data: ParsedData):
+    return calibration(data, (operator.add, operator.mul))
 
-        r2 = calculate_possibilities(numbers, ["||", "+", "*"])
-        if result in [r for _, r in r2]:
-            count += result
 
-    return count
+def part_two(data: ParsedData):
+    return calibration(data, (operator.add, operator.mul, concat))
 
 
 # Answers

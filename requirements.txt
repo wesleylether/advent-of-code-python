@@ -1,0 +1,6 @@
+black
+colorama
+numpy
+python-dotenv
+pyyaml
+requests

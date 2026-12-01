@@ -1,22 +1,25 @@
-from modules import Paths
+from modules import Paths, lines
 from modules.advent_of_code import solve
+
+ParsedData = Paths
 
 
 # Start coding here
 # ==========================================================================
-def parse(data) -> Paths:
-    paths = {}
-    for line in data.splitlines():
-        path, outputs = line.split(": ")
-        paths[path] = outputs.split()
-    return Paths(paths)
+def parse(data) -> ParsedData:
+    return Paths(
+        lines(data)
+        .map(lambda line: line.split(": "))
+        .star_map(lambda device, outputs: (device, outputs.split()))
+        .to_dict()
+    )
 
 
-def part_one(data: Paths):
+def part_one(data: ParsedData):
     return data.count_paths("you", "out")
 
 
-def part_two(data: Paths):
+def part_two(data: ParsedData):
     return data.count_paths_via("svr", "fft", "dac", "out")
 
 

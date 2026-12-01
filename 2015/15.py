@@ -1,90 +1,35 @@
-import re
-from enum import Enum
-from functools import reduce
-from operator import mul
-
-from modules import integer_distribution
+from modules import List, integer_distribution, ints, lines
 from modules.advent_of_code import solve
+
+ParsedData = List[List[int]]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    ingredients = {}
-
-    for i, line in enumerate(data.splitlines()):
-        properties = re.findall(r"-?\d+", line)
-        ingredients[i] = list(map(int, properties))
-    return ingredients
+def parse(data) -> ParsedData:
+    return lines(data).map(ints)
 
 
-class Properties(Enum):
-    capacity = 0
-    durability = 1
-    flavor = 2
-    texture = 3
-    calories = 4
+def cookies(ingredients: ParsedData) -> List[List[int]]:
+    """Total of every property (capacity, ..., calories) for each recipe."""
+    return List(integer_distribution(100, len(ingredients))).map(
+        lambda amounts: ingredients.zip(amounts)
+        .star_map(lambda properties, amount: properties.map(lambda p: p * amount))
+        .transpose()
+        .map(List.sum)
+    )
 
 
-def part_one(data):
-    count = 0
-    ingredients = data
-    for combination in integer_distribution(100, len(ingredients)):
-        values = {}
-        for index, combination_value in enumerate(combination):
-            for i, prop in enumerate(ingredients[index]):
-                if index not in values:
-                    values[index] = {}
-                values[index][i] = prop * combination_value
-
-        total = reduce(
-            mul,
-            [
-                max(sum([ingredient[i] for ingredient in values.values()]), 0)
-                for i in range(4)
-            ],
-        )
-        count = max(count, total)
-
-        # if sum([ingredient[Properties.calories.value] for ingredient in values.values()]) == 500:
-        #     total = reduce(
-        #         mul, [max(sum([ingredient[i] for ingredient in values.values()]), 0) for i in range(4)]
-        #     )
-        #     p2 = max(p2, total)
-
-    return count
+def score(cookie: List[int]) -> int:
+    return cookie[:4].map(lambda total: max(total, 0)).product()
 
 
-def part_two(data):
-    count = 0
-    ingredients = data
-    for combination in integer_distribution(100, len(ingredients)):
-        values = {}
-        for index, combination_value in enumerate(combination):
-            for i, prop in enumerate(ingredients[index]):
-                if index not in values:
-                    values[index] = {}
-                values[index][i] = prop * combination_value
+def part_one(data: ParsedData):
+    return cookies(data).map(score).max(default=0)
 
-        if (
-            sum(
-                [
-                    ingredient[Properties.calories.value]
-                    for ingredient in values.values()
-                ]
-            )
-            == 500
-        ):
-            total = reduce(
-                mul,
-                [
-                    max(sum([ingredient[i] for ingredient in values.values()]), 0)
-                    for i in range(4)
-                ],
-            )
-            count = max(count, total)
 
-    return count
+def part_two(data: ParsedData):
+    return cookies(data).filter(lambda c: c[4] == 500).map(score).max(default=0)
 
 
 # Answers

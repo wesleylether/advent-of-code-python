@@ -1,5 +1,5 @@
 part_one:
-    -   data: &data |
+    -   data: |
             Register A: 729
             Register B: 0
             Register C: 0
@@ -8,5 +8,10 @@ part_one:
         answer: 4,6,3,5,6,3,5,2,1,0
 
 part_two:
-    -   data: *data
+    -   data: |
+            Register A: 2024
+            Register B: 0
+            Register C: 0
+
+            Program: 0,3,5,4,3,0
         answer: 117440

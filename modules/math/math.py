@@ -1,25 +1,21 @@
 from math import sqrt
 from typing import Iterable, TypeVar
 
-from modules import List
+from modules.data_structures.list import List
 
 T = TypeVar("T")
 
 
 def integer_distribution(total, divisions) -> Iterable[tuple[int, ...]]:
-    possible_numbers = range(1, total)
+    """All ways to write `total` as `divisions` positive integers, in lexicographic order."""
+    if divisions == 1:
+        if total >= 1:
+            yield (total,)
+        return
 
-    def find_combinations(current, rest):
-        if len(current) == divisions:
-            if sum(current) == total:
-                yield tuple(current)
-            return
-        for num in rest:
-            yield from find_combinations(current + [num], rest)
-
-    return sorted(
-        find_combinations([], list(possible_numbers)), key=lambda x: (sum(x), tuple(x))
-    )
+    for first in range(1, total - divisions + 2):
+        for rest in integer_distribution(total - first, divisions - 1):
+            yield first, *rest
 
 
 def combine(array: list[T], k: int | None = None) -> Iterable[List[T]]:
@@ -46,4 +42,10 @@ def combine(array: list[T], k: int | None = None) -> Iterable[List[T]]:
 
 
 def distance(point1: tuple[int, ...], point2: tuple[int, ...]) -> float:
+    """Euclidean distance between two points."""
     return sqrt(sum((c1 - c2) ** 2 for c1, c2 in zip(point1, point2)))
+
+
+def manhattan(point1: tuple[int, ...], point2: tuple[int, ...]) -> int:
+    """Manhattan (taxicab) distance between two points."""
+    return sum(abs(c1 - c2) for c1, c2 in zip(point1, point2))

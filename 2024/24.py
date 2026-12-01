@@ -1,169 +1,142 @@
+import operator
 from collections import deque
+from itertools import count
 
+from modules import List, blocks, lines
 from modules.advent_of_code import solve
-from modules.helpers import dd
+
+Connections = dict[str, tuple[str, str, str]]
+ParsedData = tuple[dict[str, int], Connections]
+
+GATES = {"AND": operator.and_, "OR": operator.or_, "XOR": operator.xor}
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    gates_input, connections_input = data.split("\n\n")
-    gates = {}
-    for line in gates_input.splitlines():
-        gate, output = line.split(": ")
-        gates[gate] = int(output)
-
-    connections = {}
-    for line in connections_input.splitlines():
-        operation, out = line.split(" -> ")
-        left, operation, right = operation.split(" ")
-        connections[out] = left, operation, right
-
-    return gates, connections
-
-
-def evaluate(gates, connections):
-    wire_values = gates.copy()
-
-    evaluate_connections = deque(connections.items())
-    while evaluate_connections:
-        output, (a, ops, b) = evaluate_connections.popleft()
-        try:
-            match ops:
-                case "AND":
-                    wire_values[output] = wire_values[a] & wire_values[b]
-                case "OR":
-                    wire_values[output] = wire_values[a] | wire_values[b]
-                case "XOR":
-                    wire_values[output] = wire_values[a] ^ wire_values[b]
-        except KeyError:
-            evaluate_connections.append((output, (a, ops, b)))
-
-    return wire_values
-
-
-def part_one(data):
-    gates, connections = data
-
-    wire_values = evaluate(gates, connections)
-
-    binary_number = "".join(
-        [
-            str(x[1])
-            for x in sorted(
-                filter(lambda x: x[0].startswith("z"), wire_values.items()), reverse=True
-            )
-        ]
+def parse(data) -> ParsedData:
+    wires, gates = blocks(data)
+    return (
+        lines(wires)
+        .map(lambda line: line.split(": "))
+        .star_map(lambda wire, value: (wire, int(value)))
+        .to_dict(),
+        lines(gates)
+        .map(lambda line: line.replace(" -> ", " ").split())
+        .star_map(lambda left, gate, right, output: (output, (left, gate, right)))
+        .to_dict(),
     )
 
-    return int(binary_number, 2)
+
+def evaluate(wires: dict[str, int], connections: Connections) -> dict[str, int]:
+    values = dict(wires)
+    pending = deque(connections.items())
+    while pending:
+        output, (left, gate, right) = pending.popleft()
+        if left in values and right in values:
+            values[output] = GATES[gate](values[left], values[right])
+        else:
+            pending.append((output, (left, gate, right)))
+
+    return values
 
 
-def part_two(data):
-    gates, connections = data
+def wire(name: str, bit: int) -> str:
+    return f"{name}{bit:02d}"
 
-    def make_gate(char, num):
-        return char + str(num).rjust(2, "0")
 
-    def verify_z(gate, num):
-        if gate not in connections:
-            return False
-        a, operation, b = connections[gate]
-        if operation != "XOR":
-            return False
-        if num == 0:
-            return sorted([a, b]) == ["x00", "y00"]
-        return (
-            verify_intermediate_xor(a, num)
-            and verify_carry_bit(b, num)
-            or verify_intermediate_xor(b, num)
-            and verify_carry_bit(a, num)
-        )
+def is_gate(connections: Connections, output: str, gate: str) -> tuple[str, str] | None:
+    """Inputs of `output` when it is produced by `gate`."""
+    if output not in connections or connections[output][1] != gate:
+        return None
 
-    def verify_intermediate_xor(gate, num):
-        if gate not in connections:
-            return False
-        a, operation, b = connections[gate]
-        if operation != "XOR":
-            return False
-        return sorted([a, b]) == [make_gate("x", num), make_gate("y", num)]
+    left, _, right = connections[output]
+    return left, right
 
-    def verify_carry_bit(wire, num):
-        if wire not in connections:
-            return False
-        a, operation, b = connections[wire]
-        if num == 1:
-            if operation != "AND":
-                return False
-            return sorted([a, b]) == ["x00", "y00"]
-        if operation != "OR":
-            return False
-        return (
-            verify_direct_carry(a, num - 1)
-            and verify_recarry(b, num - 1)
-            or verify_direct_carry(b, num - 1)
-            and verify_recarry(a, num - 1)
-        )
 
-    def verify_direct_carry(gate, num):
-        if gate not in connections:
-            return False
-        a, operation, b = connections[gate]
-        if operation != "AND":
-            return False
-        return sorted([a, b]) == [make_gate("x", num), make_gate("y", num)]
+def is_input_gate(connections: Connections, output: str, gate: str, bit: int) -> bool:
+    inputs = is_gate(connections, output, gate)
+    return inputs is not None and sorted(inputs) == [wire("x", bit), wire("y", bit)]
 
-    def verify_recarry(gate, number):
-        if gate not in connections:
-            return False
-        a, operation, b = connections[gate]
-        if operation != "AND":
-            return False
-        return (
-            verify_intermediate_xor(a, number)
-            and verify_carry_bit(b, number)
-            or verify_intermediate_xor(b, number)
-            and verify_carry_bit(a, number)
-        )
 
-    def verify(num):
-        return verify_z(make_gate("z", num), num)
+def either_order(inputs, check_a, check_b) -> bool:
+    a, b = inputs
+    return (check_a(a) and check_b(b)) or (check_a(b) and check_b(a))
 
-    def progress():
-        i = 0
 
-        while True:
-            if not verify(i):
-                break
-            i += 1
+def is_sum_bit(connections: Connections, output: str, bit: int) -> bool:
+    if bit == 0:
+        return is_input_gate(connections, output, "XOR", 0)
 
-        return i
+    inputs = is_gate(connections, output, "XOR")
+    return inputs is not None and either_order(
+        inputs,
+        lambda w: is_input_gate(connections, w, "XOR", bit),
+        lambda w: is_carry_bit(connections, w, bit),
+    )
 
-    swaps = []
 
+def is_carry_bit(connections: Connections, output: str, bit: int) -> bool:
+    if bit == 1:
+        return is_input_gate(connections, output, "AND", 0)
+
+    inputs = is_gate(connections, output, "OR")
+    return inputs is not None and either_order(
+        inputs,
+        lambda w: is_input_gate(connections, w, "AND", bit - 1),
+        lambda w: is_recarry(connections, w, bit - 1),
+    )
+
+
+def is_recarry(connections: Connections, output: str, bit: int) -> bool:
+    inputs = is_gate(connections, output, "AND")
+    return inputs is not None and either_order(
+        inputs,
+        lambda w: is_input_gate(connections, w, "XOR", bit),
+        lambda w: is_carry_bit(connections, w, bit),
+    )
+
+
+def correct_bits(connections: Connections) -> int:
+    """Number of output bits (from z00 up) that form a correct ripple-carry adder."""
+    return next(
+        bit for bit in count() if not is_sum_bit(connections, wire("z", bit), bit)
+    )
+
+
+def swap(connections: Connections, a: str, b: str) -> Connections:
+    return connections | {a: connections[b], b: connections[a]}
+
+
+def find_swap(connections: Connections) -> tuple[str, str]:
+    baseline = correct_bits(connections)
+    return (
+        List(connections)
+        .combinations(2)
+        .find(lambda pair: correct_bits(swap(connections, *pair)) > baseline)
+    )
+
+
+def part_one(data: ParsedData):
+    values = evaluate(*data)
+    return int(
+        List(values)
+        .filter(lambda w: w.startswith("z"))
+        .sort(reverse=True)
+        .map(values.get)
+        .join(),
+        2,
+    )
+
+
+def part_two(data: ParsedData):
+    _, connections = data
+    swapped = List()
     for _ in range(4):
-        baseline = progress()
-        connection_a, connection_b = None, None
-        for connection_a in connections:
-            for connection_b in connections:
-                if connection_a == connection_b:
-                    continue
-                connections[connection_a], connections[connection_b] = (
-                    connections[connection_b],
-                    connections[connection_a],
-                )
-                if progress() > baseline:
-                    break
-                connections[connection_a], connections[connection_b] = (
-                    connections[connection_b],
-                    connections[connection_a],
-                )
-            else:
-                continue
-            break
-        swaps += [connection_a, connection_b]
+        a, b = find_swap(connections)
+        connections = swap(connections, a, b)
+        swapped += [a, b]
 
-    return ",".join(sorted(swaps))
+    return swapped.sort().join(",")
 
 
 # Answers

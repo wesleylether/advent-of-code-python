@@ -1,35 +1,41 @@
 import re
 
+from modules import List, lines
 from modules.advent_of_code import solve
+
+ParsedData = List[str]
 
 
 # Start coding here
 # ==========================================================================
-def part_one(data):
-    count = 0
-    for string in data.split():
-        vowels = re.findall(r"[aeiou]", string)
-        if len(vowels) < 3:
-            continue
-        if not re.search(r"(.)\1", string):
-            continue
-        if re.search(r"ab|cd|pq|xy", string):
-            continue
-        count += 1
-
-    return count
+def parse(data) -> ParsedData:
+    return lines(data)
 
 
-def part_two(data):
-    count = 0
-    for string in data.split():
-        if re.search(r"(..).*\1", string) and re.search(r"(.).\1", string):
-            count += 1
+def is_nice(string: str) -> bool:
+    return (
+        len(re.findall(r"[aeiou]", string)) >= 3
+        and re.search(r"(.)\1", string) is not None
+        and re.search(r"ab|cd|pq|xy", string) is None
+    )
 
-    return count
+
+def is_really_nice(string: str) -> bool:
+    return (
+        re.search(r"(..).*\1", string) is not None
+        and re.search(r"(.).\1", string) is not None
+    )
+
+
+def part_one(data: ParsedData):
+    return data.count_if(is_nice)
+
+
+def part_two(data: ParsedData):
+    return data.count_if(is_really_nice)
 
 
 # Answers
 # ==========================================================================
-solve(part_one)
-solve(part_two)
+solve(part_one, parse)
+solve(part_two, parse)

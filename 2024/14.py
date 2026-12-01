@@ -1,88 +1,51 @@
-import re
+from itertools import count
+
+from modules import List, ints, lines
 from modules.advent_of_code import solve
-from modules.data_structures.grid import Grid
+
+ParsedData = List[List[int]]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data, width, height):
-    robots = []
-    for line in data.splitlines():
-        d = re.match(r"p=(\d+),(\d+) v=(-?\d+),(-?\d+)", line)
-        robots.append(
-            {
-                "px": int(d[1]),
-                "py": int(d[2]),
-                "vx": int(d[3]),
-                "vy": int(d[4]),
-                "line": line,
-            }
+def parse(data) -> ParsedData:
+    return lines(data).map(ints)
+
+
+def positions(robots: ParsedData, seconds: int, width: int, height: int) -> List:
+    return robots.star_map(
+        lambda px, py, vx, vy: (
+            (px + vx * seconds) % width,
+            (py + vy * seconds) % height,
         )
-
-    grid = Grid(width, height, default=".", overlap=True)
-
-    return grid, robots
+    )
 
 
-def part_one(data, width, height):
-    grid, robots = data
+def quadrant(position, width: int, height: int) -> tuple[bool, bool] | None:
+    x, y = position
+    if x == width // 2 or y == height // 2:
+        return None
 
-    for robot in robots:
-        robot["px"] = (robot["px"] + (robot["vx"] * 100)) % width
-        robot["py"] = (robot["py"] + (robot["vy"] * 100)) % height
-
-    tl, tr, bl, br = 0, 0, 0, 0
-    for robot in robots:
-        wm = width // 2
-        hm = height // 2
-        x, y = robot["px"], robot["py"]
-        if x < wm and y < hm:
-            tl += 1
-        elif x > wm and y < hm:
-            tr += 1
-        elif x < wm and y > hm:
-            bl += 1
-        elif x > wm and y > hm:
-            br += 1
-
-    return tl * tr * bl * br
+    return x < width // 2, y < height // 2
 
 
-def part_two(data, width, height):
-    count = 0
-    grid, robots = data
+def part_one(data: ParsedData, width, height):
+    return List(
+        positions(data, 100, width, height)
+        .map(lambda position: quadrant(position, width, height))
+        .filter(lambda q: q is not None)
+        .counts()
+        .values()
+    ).product()
 
-    found = False
-    while not found:
-        count += 1
-        for robot in robots:
-            robot["px"] = (robot["px"] + robot["vx"]) % width
-            robot["py"] = (robot["py"] + robot["vy"]) % height
 
-        # To speed up the process
-        if count != 8168:
-            continue
-
-        def is_near(ra, rb):
-            if ra == rb:
-                return False
-            dx = abs(ra["px"] - rb["px"])
-            dy = abs(ra["py"] - rb["py"])
-            return dx < 2 and dy < 2
-
-        clustered = 0
-        for robot in robots:
-            if any(is_near(robot, r) for r in robots):
-                clustered += 1
-
-        threshold = clustered / len(robots)
-        if threshold > 0.7:
-            found = True
-
-    for r in robots:
-        grid[r["px"], r["py"]] = "#"
-
-    return grid, count
+def part_two(data: ParsedData, width, height):
+    """The tree appears at the first second where no two robots overlap."""
+    return next(
+        second
+        for second in count(1)
+        if len(positions(data, second, width, height).to_set()) == len(data)
+    )
 
 
 # Answers

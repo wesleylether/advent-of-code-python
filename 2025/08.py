@@ -1,74 +1,56 @@
-import re
+from dataclasses import dataclass, field
+from itertools import combinations
 
+from modules import List, distance, ints, lines
 from modules.advent_of_code import solve
-from modules.data_structures.list import List
-from modules.math.math import combine, distance
 
-ParsedData = List[tuple[int, ...]]
-
-
-def parse(data, _=None) -> ParsedData:
-    return List(
-        tuple(int(x) for x in re.findall(r"(-?\d+)", line))
-        for line in data.splitlines()
-    )
+Box = tuple[int, ...]
+ParsedData = List[Box]
 
 
-def connect(data: ParsedData, max_connections):
-    circuit_map = {point: point for point in data}
+@dataclass
+class Circuits:
+    """Union-find over junction boxes."""
 
-    def find_root(point):
-        if circuit_map[point] == point:
-            return point
+    parent: dict[Box, Box] = field(default_factory=dict)
 
-        circuit_map[point] = find_root(circuit_map[point])
-        return circuit_map[point]
+    def find(self, box: Box) -> Box:
+        root = self.parent.setdefault(box, box)
+        if root != box:
+            root = self.parent[box] = self.find(root)
+        return root
 
-    # Pre-sort all pairs by Euclidean distance (Kruskal-style)
-    closest = List(combine(data, 2)).sort(key=lambda pair: distance(pair[0], pair[1]))
-
-    unique_circuits_count = len(data)
-
-    index = 0
-    while index < max_connections and unique_circuits_count > 1:
-        p1, p2 = closest[index]
-
-        root_p1 = find_root(p1)
-        root_p2 = find_root(p2)
-
-        if root_p1 != root_p2:
-            # Union by attaching the root of one tree to the other (path compression in find_root handles the rest)
-            circuit_map[root_p2] = root_p1
-            unique_circuits_count -= 1
-
-        if unique_circuits_count == 1:
-            break
-
-        index += 1
-
-    final_circuits = {}
-    for point in data:
-        root = find_root(point)
-        if root not in final_circuits:
-            final_circuits[root] = List()
-        final_circuits[root].append(point)
-
-    return final_circuits.values(), closest[index]
+    def connect(self, a: Box, b: Box) -> bool:
+        root_a, root_b = self.find(a), self.find(b)
+        self.parent[root_b] = root_a
+        return root_a != root_b
 
 
-def part_one(data: ParsedData, max_connections):
-    circuits, _ = connect(data, max_connections)
-    sizes = List(circuits).map(lambda x: len(x)).sort(reverse=True)
+# Start coding here
+# ==========================================================================
+def parse(data) -> ParsedData:
+    return lines(data).map(ints).map(tuple)
 
-    return sizes[:3].product()
+
+def closest_pairs(boxes: ParsedData) -> List[tuple[Box, Box]]:
+    return List(combinations(boxes, 2)).sort(key=lambda pair: distance(*pair))
+
+
+def part_one(data: ParsedData, connections):
+    circuits = Circuits()
+    for a, b in closest_pairs(data)[:connections]:
+        circuits.connect(a, b)
+
+    sizes = List(data.map(circuits.find).counts().values())
+    return sizes.largest(3).product()
 
 
 def part_two(data: ParsedData):
-    n = len(data)
-    max_pairs = n * (n - 1) // 2
-    _, last = connect(data, max_pairs)
-    p1, p2 = last
-    return p1[0] * p2[0]
+    circuits, remaining = Circuits(), len(data)
+    for a, b in closest_pairs(data):
+        remaining -= circuits.connect(a, b)
+        if remaining == 1:
+            return a[0] * b[0]
 
 
 # Answers

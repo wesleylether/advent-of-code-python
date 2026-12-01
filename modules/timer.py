@@ -1,7 +1,5 @@
 import time
 
-from colorama import Fore
-
 
 class Timer:
     def __init__(self):

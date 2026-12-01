@@ -1,53 +1,35 @@
-import re
+import operator
 
+from modules import List, lines
 from modules.advent_of_code import solve
-from modules.data_structures.list import List
+
+ParsedData = List[int]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    d = List()
-    for line in data.splitlines():
-        matches = re.match(r"([LR])(\d+)", line)
-        d.append((matches.group(1), int(matches.group(2))))
-    return d
+def parse(data) -> ParsedData:
+    return lines(data).map(lambda line: int(line[1:]) * (-1 if line[0] == "L" else 1))
 
 
-def part_one(data):
-    start = 50
-    count = 0
-    for d in data:
-        direction, steps = d
-        match direction:
-            case "L":
-                start -= steps
-            case "R":
-                start += steps
-
-        start %= 100
-        if start == 0:
-            count += 1
-
-    return count
+def positions(rotations: ParsedData) -> List[int]:
+    """Dial positions without wrapping around, starting at 50."""
+    return rotations.accumulate(operator.add, 50)
 
 
-def part_two(data):
-    start = 50
-    count = 0
-    for d in data:
-        direction, steps = d
-        match direction:
-            case "L":
-                count += (start - 1) // 100 - (start - steps - 1) // 100
-                start -= steps
-            case "R":
-                count += (start + steps) // 100
-                start += steps
+def zero_passes(start: int, end: int) -> int:
+    if end > start:
+        return end // 100 - start // 100
 
-        start %= 100
+    return (start - 1) // 100 - (end - 1) // 100
 
-    return count
+
+def part_one(data: ParsedData):
+    return positions(data)[1:].count_if(lambda position: position % 100 == 0)
+
+
+def part_two(data: ParsedData):
+    return positions(data).pairs().star_map(zero_passes).sum()
 
 
 # Answers

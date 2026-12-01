@@ -1,48 +1,46 @@
+from collections import Counter
+
+from modules import List, ints
 from modules.advent_of_code import solve
+
+ParsedData = Counter
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    return {v: 1 for v in data.split()}
+def parse(data) -> ParsedData:
+    return ints(data).counts()
 
 
-def count_stones(data, iterations):
-    index = 0
-    values = data
-    while index < iterations:
-        index += 1
+def change(stone: int) -> tuple[int, ...]:
+    digits = str(stone)
+    if stone == 0:
+        return (1,)
+    if len(digits) % 2 == 0:
+        middle = len(digits) // 2
+        return int(digits[:middle]), int(digits[middle:])
 
-        new_values = {}
-
-        def append_dict(key, value):
-            if key in new_values.keys():
-                new_values[key] += value
-            else:
-                new_values[key] = value
-
-        for item, count in values.items():
-            if item == "0":
-                append_dict("1", count)
-            elif len(item) % 2 == 0:
-                mid = len(item) // 2
-                l = int(item[:mid])
-                r = int(item[mid:])
-                append_dict(str(l), count)
-                append_dict(str(r), count)
-            else:
-                append_dict(str(int(item) * 2024), count)
-
-        values = new_values
-
-    return sum(values.values())
+    return (stone * 2024,)
 
 
-def part_one(data):
+def blink(stones: Counter) -> Counter:
+    new_stones = Counter()
+    for stone, amount in stones.items():
+        for new_stone in change(stone):
+            new_stones[new_stone] += amount
+
+    return new_stones
+
+
+def count_stones(stones: Counter, blinks: int) -> int:
+    return List(range(blinks)).reduce(lambda s, _: blink(s), stones).total()
+
+
+def part_one(data: ParsedData):
     return count_stones(data, 25)
 
 
-def part_two(data):
+def part_two(data: ParsedData):
     return count_stones(data, 75)
 
 

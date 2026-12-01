@@ -26,7 +26,7 @@ def test(year, day, func, parse_func=None):
         if parse_func is None:
             parsed = test["data"]
         else:
-            parsed = parse_func(test["data"], *args, **kwargs)
+            parsed = parse_func(test["data"])
 
         answer = func(parsed, *args, **kwargs)
         if isinstance(answer, tuple):
@@ -42,6 +42,11 @@ def test(year, day, func, parse_func=None):
 
 
 def solve(func, parse_func=None, *args, **kwargs):
+    """Run the yaml tests and the real input through `parse_func` and `func`.
+
+    `parse_func(data)` only receives the raw input; extra `args`/`kwargs` are
+    passed to the part function: `func(parse_func(data), *args, **kwargs)`.
+    """
     year, day = get_year_and_day()
     data = get_data(year, day)
 
@@ -51,7 +56,7 @@ def solve(func, parse_func=None, *args, **kwargs):
     if parse_func is None:
         parsed = data
     else:
-        parsed = parse_func(data, *args, **kwargs)
+        parsed = parse_func(data)
     answer = func(parsed, *args, **kwargs)
 
     print_title(year, day, func.__name__.replace("part_", "Part ").title())
@@ -121,6 +126,7 @@ def get_year_and_day():
     day = caller_path.stem
 
     return int(year), int(day)
+
 
 def get_root() -> Path:
     return Path(__file__).parent.parent

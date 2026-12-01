@@ -1,49 +1,51 @@
 import re
+from itertools import product
+from typing import Callable
 
+from modules import Grid, List, ints, lines
 from modules.advent_of_code import solve
-from modules.data_structures.grid import Grid
+
+ParsedData = List[tuple[str, int, int, int, int]]
+Actions = dict[str, Callable[[int], int]]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    d = []
-    for line in data.splitlines():
-        action = re.findall(r"toggle|turn on|turn off", line)[0]
-        x1, y1, x2, y2 = map(int, re.findall(r"\d+", line))
-        d.append((action, x1, y1, x2, y2))
-
-    return d
+def parse(data) -> ParsedData:
+    return lines(data).map(
+        lambda line: (re.match(r"toggle|turn on|turn off", line)[0], *ints(line))
+    )
 
 
-def part_one(data):
+def light_up(instructions: ParsedData, actions: Actions) -> Grid:
     grid = Grid(1000, 1000, 0)
-    for action, x1, y1, x2, y2 in data:
-        for x in range(x1, x2 + 1):
-            for y in range(y1, y2 + 1):
-                if action == "toggle":
-                    grid[x, y] = 1 if grid[x, y] == 0 else 0
-                elif action == "turn on":
-                    grid[x, y] = 1
-                elif action == "turn off":
-                    grid[x, y] = 0
+    for action, x1, y1, x2, y2 in instructions:
+        for position in product(range(x1, x2 + 1), range(y1, y2 + 1)):
+            grid[position] = actions[action](grid[position])
 
-    return grid.count_value(1)
+    return grid
 
 
-def part_two(data):
-    grid = Grid(1000, 1000, 0)
-    for action, x1, y1, x2, y2 in data:
-        for x in range(x1, x2 + 1):
-            for y in range(y1, y2 + 1):
-                if action == "toggle":
-                    grid[x, y] += 2
-                elif action == "turn on":
-                    grid[x, y] += 1
-                elif action == "turn off":
-                    grid[x, y] = max(0, grid[x, y] - 1)
+def part_one(data: ParsedData):
+    return light_up(
+        data,
+        {
+            "toggle": lambda light: 1 - light,
+            "turn on": lambda _: 1,
+            "turn off": lambda _: 0,
+        },
+    ).sum_values()
 
-    return grid.sum_values()
+
+def part_two(data: ParsedData):
+    return light_up(
+        data,
+        {
+            "toggle": lambda light: light + 2,
+            "turn on": lambda light: light + 1,
+            "turn off": lambda light: max(0, light - 1),
+        },
+    ).sum_values()
 
 
 # Answers

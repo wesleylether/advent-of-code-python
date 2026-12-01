@@ -1,42 +1,40 @@
 import json
-import re
 
+from modules import List
 from modules.advent_of_code import solve
+
+ParsedData = dict | list
 
 
 # Start coding here
 # ==========================================================================
-def part_one(data):
-    count = 0
-    for n in re.findall(r"-?\d+", data):
-        count += int(n)
-
-    return count
+def parse(data) -> ParsedData:
+    return json.loads(data)
 
 
-def part_two(data):
-    def loop_json_items(data, count):
-        if isinstance(data, dict):
-            if "red" in data.values():
-                return count
+def total(value, ignore: str | None = None) -> int:
+    match value:
+        case dict() if ignore is not None and ignore in value.values():
+            return 0
+        case dict():
+            return List(value.values()).map(lambda item: total(item, ignore)).sum()
+        case list():
+            return List(value).map(lambda item: total(item, ignore)).sum()
+        case int():
+            return value
+        case _:
+            return 0
 
-            for key, value in data.items():
-                count = loop_json_items(value, count)
-        elif isinstance(data, list):
-            for item in data:
-                count = loop_json_items(item, count)
-        else:
-            try:
-                count += int(data)
-            except ValueError:
-                pass
 
-        return count
+def part_one(data: ParsedData):
+    return total(data)
 
-    return loop_json_items(json.loads(data), 0)
+
+def part_two(data: ParsedData):
+    return total(data, ignore="red")
 
 
 # Answers
 # ==========================================================================
-solve(part_one)
-solve(part_two)
+solve(part_one, parse)
+solve(part_two, parse)

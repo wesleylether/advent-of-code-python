@@ -1,56 +1,49 @@
-from collections import defaultdict
-from functools import lru_cache
+from collections import Counter
 
+from modules import List, ints
 from modules.advent_of_code import solve
+
+ParsedData = List[int]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    return list(map(int, data.splitlines()))
+def parse(data) -> ParsedData:
+    return ints(data)
 
 
-@lru_cache(None)
 def evolve(secret: int) -> int:
-    secret ^= secret * 64
-    secret %= 16777216
-    secret ^= secret // 32
-    secret %= 16777216
-    secret ^= secret * 2048
-    secret %= 16777216
-    return secret
+    secret = (secret ^ (secret * 64)) % 16777216
+    secret = (secret ^ (secret // 32)) % 16777216
+    return (secret ^ (secret * 2048)) % 16777216
 
 
-def part_one(data):
-    for _ in range(2000):
-        data = [evolve(x) for x in data]
-
-    return sum(data)
+def secrets(secret: int) -> List[int]:
+    """The initial secret followed by the next 2000 secrets."""
+    return List(range(2000)).accumulate(lambda current, _: evolve(current), secret)
 
 
-def part_two(data):
-    values = defaultdict(int)
+def first_offers(secret: int) -> dict[tuple[int, ...], int]:
+    """Price for each sequence of four price changes, at its first occurrence."""
+    prices = secrets(secret).map(lambda s: s % 10)
+    changes = prices.diffs()
+    offers = {}
+    for i in range(len(changes) - 3):
+        offers.setdefault(tuple(changes[i : i + 4]), prices[i + 4])
 
-    for value in data:
-        evolved_data = [value]
-        for _ in range(1999):
-            evolved_data.append(evolve(evolved_data[-1]))
+    return offers
 
-        diffs = [
-            evolved_data[i + 1] % 10 - evolved_data[i] % 10 for i in range(len(evolved_data) - 1)
-        ]
 
-        seen = set()
+def part_one(data: ParsedData):
+    return data.map(lambda secret: secrets(secret).last()).sum()
 
-        for v, (a, b, c, d) in zip(evolved_data[4:], zip(diffs, diffs[1:], diffs[2:], diffs[3:])):
-            if (a, b, c, d) not in seen:
-                values[a, b, c, d] += v % 10
-                seen.add((a, b, c, d))
 
-            new_val = evolve(v)
-            _, _, _, _ = b, c, d, -(v % 10 - new_val % 10)
+def part_two(data: ParsedData):
+    bananas = Counter()
+    for offers in data.map(first_offers):
+        bananas.update(offers)
 
-    return max(values.values())
+    return max(bananas.values())
 
 
 # Answers

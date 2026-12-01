@@ -1,66 +1,41 @@
-from typing import Optional, Tuple
+from functools import cmp_to_key
 
+from modules import List, blocks, ints, lines
 from modules.advent_of_code import solve
-from modules.data_structures.list import List
+
+ParsedData = tuple[set[tuple[int, int]], List[List[int]]]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    ordering = {}
-    ordering_numbers, queues = data.split("\n\n")
-    for order in [order.split("|") for order in ordering_numbers.splitlines()]:
-        if order[0] not in ordering:
-            ordering[order[0]] = []
-
-        ordering[order[0]].append(int(order[1]))
-    return ordering, queues
+def parse(data) -> ParsedData:
+    rules, updates = blocks(data)
+    return lines(rules).map(ints).map(tuple).to_set(), lines(updates).map(ints)
 
 
-def check_order(print_order, ordering) -> Optional[Tuple[int, int]]:
-    for i, a in enumerate(print_order):
-        for j, b in enumerate(print_order[i + 1 :]):
-            if str(b) in ordering and a in ordering[str(b)]:
-                return i, i + j + 1
-
-    return None
+def fix_order(update: List[int], rules: set[tuple[int, int]]) -> List[int]:
+    return update.sort(
+        key=cmp_to_key(lambda a, b: -1 if (a, b) in rules else int((b, a) in rules))
+    )
 
 
-def part_one(data):
-    count = 0
-    ordering, queues = data
-
-    queues = queues.splitlines()
-    for queue in queues:
-        print_order = [int(x) for x in queue.split(",")]
-
-        result = check_order(print_order, ordering)
-        if result is None:
-            count += print_order[len(print_order) // 2]
-            continue
-
-    return count
+def middle(update: List[int]) -> int:
+    return update[len(update) // 2]
 
 
-def part_two(data):
-    count = 0
-    ordering, queues = data
+def part_one(data: ParsedData):
+    rules, updates = data
+    return updates.filter(lambda u: fix_order(u, rules) == u).map(middle).sum()
 
-    queues = queues.splitlines()
-    for queue in queues:
-        print_order = List([int(x) for x in queue.split(",")])
 
-        result = check_order(print_order, ordering)
-        if result is None:
-            continue
-
-        while result is not None:
-            print_order.swap_items(result[0], result[1])
-            result = check_order(print_order, ordering)
-
-        count += print_order[len(print_order) // 2]
-
-    return count
+def part_two(data: ParsedData):
+    rules, updates = data
+    return (
+        updates.map(lambda update: (update, fix_order(update, rules)))
+        .star_filter(lambda update, fixed: update != fixed)
+        .star_map(lambda _, fixed: middle(fixed))
+        .sum()
+    )
 
 
 # Answers

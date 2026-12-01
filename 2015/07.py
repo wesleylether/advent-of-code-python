@@ -1,65 +1,53 @@
-from functools import lru_cache
+import operator
 
+from modules import lines
 from modules.advent_of_code import solve
+
+ParsedData = dict[str, list[str]]
+
+GATES = {
+    "AND": operator.and_,
+    "OR": operator.or_,
+    "LSHIFT": operator.lshift,
+    "RSHIFT": operator.rshift,
+}
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    d = {}
-    for command in data.splitlines():
-        signals, wire = command.split("->")
-        d[wire.strip()] = signals.strip().split(" ")
+def parse(data) -> ParsedData:
+    return (
+        lines(data)
+        .map(lambda line: line.split(" -> "))
+        .star_map(lambda signal, wire: (wire, signal.split()))
+        .to_dict()
+    )
 
-    return d
 
+def signal(wire: str, circuit: ParsedData, signals: dict[str, int]) -> int:
+    if wire.isdigit():
+        return int(wire)
 
-def calculate(name, instructions, results: dict):
-    try:
-        return int(name)
-    except ValueError:
-        pass
-
-    result = None
-    if name not in results:
-        signals = instructions[name]
-        if len(signals) == 1:
-            result = calculate(signals[0], instructions, results)
-        else:
-            operation = signals[-2]
-            if operation == "AND":
-                result = calculate(signals[0], instructions, results) & calculate(
-                    signals[2], instructions, results
+    if wire not in signals:
+        match circuit[wire]:
+            case [source]:
+                signals[wire] = signal(source, circuit, signals)
+            case ["NOT", source]:
+                signals[wire] = ~signal(source, circuit, signals) & 0xFFFF
+            case [left, gate, right]:
+                signals[wire] = GATES[gate](
+                    signal(left, circuit, signals), signal(right, circuit, signals)
                 )
-            elif operation == "OR":
-                result = calculate(signals[0], instructions, results) | calculate(
-                    signals[2], instructions, results
-                )
-            elif operation == "NOT":
-                result = ~calculate(signals[1], instructions, results) & 0xFFFF
-            elif operation == "RSHIFT":
-                result = calculate(signals[0], instructions, results) >> calculate(
-                    signals[2], instructions, results
-                )
-            elif operation == "LSHIFT":
-                result = calculate(signals[0], instructions, results) << calculate(
-                    signals[2], instructions, results
-                )
-        results[name] = result
-    return results[name]
+
+    return signals[wire]
 
 
-results_part_one = None
+def part_one(data: ParsedData):
+    return signal("a", data, {})
 
 
-def part_one(data):
-    global results_part_one
-    results_part_one = calculate("a", data, {})
-    return results_part_one
-
-
-def part_two(data):
-    return calculate("a", data, {"b": results_part_one})
+def part_two(data: ParsedData):
+    return signal("a", data, {"b": part_one(data)})
 
 
 # Answers

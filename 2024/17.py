@@ -1,101 +1,61 @@
-import re
-import numpy as np
-
+from modules import List, blocks, ints
 from modules.advent_of_code import solve
+
+ParsedData = tuple[List[int], List[int]]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    lines = data.splitlines()
-    a, b, c = (int(re.search(r"\d+", line).group()) for line in lines[:3])
-    program = list(map(int, re.findall(r"\d+", lines[4])))
-
-    return a, b, c, program
+def parse(data) -> ParsedData:
+    registers, program = blocks(data)
+    return ints(registers), ints(program)
 
 
-def part_one(data):
-    a, b, c, program = data
-    instruction_pointer = 0
+def run(program: List[int], a: int, b: int = 0, c: int = 0) -> List[int]:
+    output, pointer = List(), 0
 
-    def operand(n):
-        match program[n]:
-            case 0 | 1 | 2 | 3:
-                return program[n]
-            case 4:
-                return a
-            case 5:
-                return b
-            case 6:
-                return c
-
-    output = []
-
-    while instruction_pointer in range(len(program)):
-        opcode = program[instruction_pointer]
-        instruction_pointer += 2
+    while pointer < len(program):
+        opcode, literal = program[pointer], program[pointer + 1]
+        combo = [0, 1, 2, 3, a, b, c][literal] if literal < 7 else None
+        pointer += 2
         match opcode:
             case 0:
-                a >>= operand(instruction_pointer - 1)
+                a >>= combo
             case 1:
-                b ^= program[instruction_pointer - 1]
+                b ^= literal
             case 2:
-                b = operand(instruction_pointer - 1) & 7
-            case 3:
-                if a:
-                    instruction_pointer = program[instruction_pointer - 1]
+                b = combo & 7
+            case 3 if a:
+                pointer = literal
             case 4:
                 b ^= c
             case 5:
-                output.append(operand(instruction_pointer - 1) & 7)
+                output.append(combo & 7)
             case 6:
-                b = a >> operand(instruction_pointer - 1)
+                b = a >> combo
             case 7:
-                c = a >> operand(instruction_pointer - 1)
+                c = a >> combo
 
-    return ",".join(map(str, output))
+    return output
 
 
-def part_two(data):
-    a, b, c, program = data
-    instructions = []
-    found_jump = False
-    for opcode, operand in np.array_split(program, len(program) // 2):
-        operand2 = [0, 1, 2, 3, "a", "b", "c"][operand]
-        assert not found_jump
-        match opcode:
-            case 0:
-                instructions.append(f"a >>= {operand2}")
-            case 1:
-                instructions.append(f"b ^= {operand}")
-            case 2:
-                instructions.append(f"b = {operand2} & 7")
-            case 3:
-                assert operand == 0
-                found_jump = True
-            case 4:
-                instructions.append("b ^= c")
-            case 5:
-                instructions.append(f"return {operand2} & 7")
-            case 6:
-                instructions.append(f"b = a >> {operand2}")
-            case 7:
-                instructions.append(f"c = a >> {operand2}")
-    vals = globals() | locals()
-    exec(
-        "def out_val(a):\n    b=c=0\n" + "\n".join("    " + i for i in instructions),
-        vals,
-        vals,
-    )
-    possible_a = [0]
-    for i in program[::-1]:
-        possible_a = [
-            new_a
-            for a in range(8)
-            for last_a in possible_a
-            if vals["out_val"](new_a := a + (last_a << 3)) == i
-        ]
-    return min(possible_a)
+def part_one(data: ParsedData):
+    registers, program = data
+    return run(program, *registers).join(",")
+
+
+def part_two(data: ParsedData):
+    """Build register A three bits at a time, matching the program from the end."""
+    _, program = data
+    candidates = List([0])
+    for length in range(1, len(program) + 1):
+        candidates = (
+            candidates.cartesian(List(range(8)))
+            .star_map(lambda a, bits: a * 8 + bits)
+            .filter(lambda a: run(program, a) == program[-length:])
+        )
+
+    return candidates.min()
 
 
 # Answers

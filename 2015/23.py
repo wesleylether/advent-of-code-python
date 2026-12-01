@@ -1,77 +1,49 @@
+from modules import List, lines
 from modules.advent_of_code import solve
+
+ParsedData = List[tuple]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data, _):
-    instructions = []
-    # Handle both string and list input
-    if isinstance(data, str):
-        lines = data.strip().split("\n")
-    else:
-        lines = data
-
-    for line in lines:
-        line = line.strip()
-        if not line:
-            continue
-        parts = line.split()
-        op = parts[0]
-
-        if op in ["hlf", "tpl", "inc"]:
-            # Single register operations
-            instructions.append((op, parts[1]))
-        elif op == "jmp":
-            # Jump with offset
-            instructions.append((op, int(parts[1])))
-        elif op in ["jie", "jio"]:
-            # Conditional jumps with register and offset
-            reg = parts[1].rstrip(",")
-            offset = int(parts[2])
-            instructions.append((op, reg, offset))
-
-    return instructions
+def parse(data) -> ParsedData:
+    return lines(data).map(
+        lambda line: tuple(
+            int(part) if part.lstrip("+-").isdigit() else part
+            for part in line.replace(",", "").split()
+        )
+    )
 
 
-def execute_program(instructions, a_init=0, b_init=0):
-    registers = {"a": a_init, "b": b_init}
-    pc = 0  # program counter
+def run(program: ParsedData, a: int = 0, b: int = 0) -> dict[str, int]:
+    registers = {"a": a, "b": b}
+    pointer = 0
 
-    while 0 <= pc < len(instructions):
-        instr = instructions[pc]
-        op = instr[0]
-
-        if op == "hlf":
-            registers[instr[1]] //= 2
-        elif op == "tpl":
-            registers[instr[1]] *= 3
-        elif op == "inc":
-            registers[instr[1]] += 1
-        elif op == "jmp":
-            pc += instr[1]
-            continue
-        elif op == "jie":
-            if registers[instr[1]] % 2 == 0:
-                pc += instr[2]
-                continue
-        elif op == "jio":
-            if registers[instr[1]] == 1:
-                pc += instr[2]
-                continue
-
-        pc += 1
+    while 0 <= pointer < len(program):
+        match program[pointer]:
+            case ("hlf", register):
+                registers[register] //= 2
+            case ("tpl", register):
+                registers[register] *= 3
+            case ("inc", register):
+                registers[register] += 1
+            case ("jmp", offset):
+                pointer += offset - 1
+            case ("jie", register, offset) if registers[register] % 2 == 0:
+                pointer += offset - 1
+            case ("jio", register, offset) if registers[register] == 1:
+                pointer += offset - 1
+        pointer += 1
 
     return registers
 
 
-def part_one(data, register):
-    registers = execute_program(data)
-    return registers[register]
+def part_one(data: ParsedData, register):
+    return run(data)[register]
 
 
-def part_two(data, register):
-    registers = execute_program(data, a_init=1)
-    return registers[register]
+def part_two(data: ParsedData, register):
+    return run(data, a=1)[register]
 
 
 # Answers

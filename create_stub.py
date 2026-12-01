@@ -1,6 +1,5 @@
 import argparse
 import os
-import sys
 from datetime import datetime
 
 from modules.advent_of_code import get_data
@@ -12,34 +11,24 @@ def create_stub(year: int, day: int, create_test_yaml=False):
     puzzle_file = f"{year}/{day:02d}.py"
 
     if create_file(
-        """import heapq
-import re
-import time
-from collections import defaultdict, Counter, deque
-from copy import deepcopy
-from math import gcd
+        """from modules import List, lines
+from modules.advent_of_code import solve
 
-from modules.advent_of_code import solve, dd, ddd, pp
-from modules import Grid, List
+ParsedData = List[str]
+
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    return data
+def parse(data) -> ParsedData:
+    return lines(data)
 
 
-def part_one(data):
-    count = 0
-    dd(data)
-    
-    return count
+def part_one(data: ParsedData):
+    return 0
 
 
-def part_two(data):
-    count = 0
-    dd(data)
-    
-    return count
+def part_two(data: ParsedData):
+    return 0
 
 
 # Answers

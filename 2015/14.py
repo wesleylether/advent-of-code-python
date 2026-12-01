@@ -1,57 +1,41 @@
-import re
-
+from modules import List, ints, lines
 from modules.advent_of_code import solve
+
+ParsedData = List[List[int]]
 
 
 # Start coding here
 # ==========================================================================
-def part_one(data, total_time):
-    count = 0
-    for line in data.splitlines():
-        speed, fly_time, rest_time = map(int, re.findall(r"\d+", line))
-        cycle_time = fly_time + rest_time
-        full_cycles = total_time // cycle_time
-        remaining_time = total_time % cycle_time
-        distance = speed * fly_time * full_cycles
-        distance += speed * min(fly_time, remaining_time)
-        count = max(count, distance)
-
-    return count
+def parse(data) -> ParsedData:
+    return lines(data).map(ints)
 
 
-def part_two(data, total_time):
-    reindeer = {}
-    for line in data.splitlines():
-        name = re.match(r"^(\w+)", line).group(1)
-        speed, fly_time, rest_time = map(int, re.findall(r"\d+", line))
-        reindeer[name] = {
-            "speed": speed,
-            "fly_time": fly_time,
-            "rest_time": rest_time,
-            "distance": 0,
-            "points": 0,
-            "fly": True,
-            "time": fly_time,
-        }
-    while total_time:
-        total_time -= 1
-        for name, data in reindeer.items():
-            if data["fly"]:
-                data["distance"] += data["speed"]
-            data["time"] -= 1
-            if data["time"] == 0:
-                data["fly"] = not data["fly"]
-                data["time"] = data["fly_time"] if data["fly"] else data["rest_time"]
+def distance(reindeer: List[int], seconds: int) -> int:
+    speed, fly_time, rest_time = reindeer
+    cycles, remaining = divmod(seconds, fly_time + rest_time)
+    return speed * (fly_time * cycles + min(fly_time, remaining))
 
-        max_distance = max(reindeer.values(), key=lambda x: x["distance"])["distance"]
-        for name, data in reindeer.items():
-            if data["distance"] == max_distance:
-                data["points"] += 1
 
-    return max(reindeer.values(), key=lambda x: x["points"])["points"]
+def leaders(distances: List[int]) -> List[int]:
+    best = distances.max()
+    return distances.map(lambda d: int(d == best))
+
+
+def part_one(data: ParsedData, seconds):
+    return data.map(lambda reindeer: distance(reindeer, seconds)).max()
+
+
+def part_two(data: ParsedData, seconds):
+    return (
+        List(range(1, seconds + 1))
+        .map(lambda second: leaders(data.map(lambda r: distance(r, second))))
+        .transpose()
+        .map(List.sum)
+        .max()
+    )
 
 
 # Answers
 # ==========================================================================
-solve(part_one, None, 2503)
-solve(part_two, None, 2503)
+solve(part_one, parse, 2503)
+solve(part_two, parse, 2503)

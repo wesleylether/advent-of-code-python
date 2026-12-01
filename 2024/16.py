@@ -1,129 +1,73 @@
 import heapq
-from collections import namedtuple
-from functools import lru_cache
 
+from modules import Direction, Grid
 from modules.advent_of_code import solve
-from modules.data_structures.grid import Grid
+
+ParsedData = Grid
+State = tuple[tuple[int, int], Direction]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    grid = Grid.from_string(data)
-    start_pos = grid.search("S")
-    end_pos = grid.search("E")
-    return grid, start_pos, end_pos
+def parse(data) -> ParsedData:
+    return Grid.from_string(data)
 
 
-Direction = namedtuple("Direction", ["value"])
-Direction.Up = Direction((0, -1))
-Direction.Down = Direction((0, 1))
-Direction.Left = Direction((-1, 0))
-Direction.Right = Direction((1, 0))
+def lowest_scores(grid: Grid, starts: list[State], backwards=False) -> dict[State, int]:
+    """Dijkstra over (position, facing): a step costs 1 and a 90° turn 1000."""
+    scores = {}
+    queue = [(0, i, state) for i, state in enumerate(starts)]
+    counter = len(queue)
 
-
-def heuristic(pos, end_pos):
-    return abs(pos[0] - end_pos[0]) + abs(pos[1] - end_pos[1])
-
-
-@lru_cache(None)
-def part_one(data):
-    grid, pos, end_pos = data
-
-    visited = set()
-    priority_queue = []
-    heapq.heappush(priority_queue, (0, 0, pos, Direction.Right))
-
-    while priority_queue:
-        priority, cost, pos, direction = heapq.heappop(priority_queue)
-        x, y = pos
-
-        if pos == end_pos:
-            return cost
-
-        if (pos, direction) in visited:
+    while queue:
+        score, _, (position, facing) = heapq.heappop(queue)
+        if (position, facing) in scores:
             continue
-        visited.add((pos, direction))
+        scores[position, facing] = score
 
-        for next_direction in [
-            Direction.Up,
-            Direction.Left,
-            Direction.Right,
-            Direction.Down,
-        ]:
-            if (direction, next_direction) in {
-                (Direction.Up, Direction.Down),
-                (Direction.Down, Direction.Up),
-                (Direction.Left, Direction.Right),
-                (Direction.Right, Direction.Left),
-            }:
-                continue
-
-            step_cost = 1 if next_direction == direction else 1001
-            next_cost = cost + step_cost
-            next_pos = x + next_direction.value[0], y + next_direction.value[1]
-
-            if grid[next_pos] != "#" and next_pos not in visited:
-                estimated_total_cost = next_cost + heuristic(next_pos, end_pos)
+        step = facing.opposite() if backwards else facing
+        options = [
+            (score + 1, (step.move(position), facing)),
+            (score + 1000, (position, facing.turn_left())),
+            (score + 1000, (position, facing.turn_right())),
+        ]
+        for next_score, (next_position, next_facing) in options:
+            if (
+                grid[next_position] != "#"
+                and (next_position, next_facing) not in scores
+            ):
                 heapq.heappush(
-                    priority_queue,
-                    (estimated_total_cost, next_cost, next_pos, next_direction),
+                    queue, (next_score, counter, (next_position, next_facing))
                 )
+                counter += 1
 
-    raise RuntimeError("No path found")
+    return scores
 
 
-def part_two(data):
-    best_score = part_one(data)
+def best_score(grid: Grid, scores: dict[State, int]) -> int:
+    end = grid.search("E")
+    return min(
+        scores.get((end, facing), float("inf")) for facing in Direction.orthogonal()
+    )
 
-    grid, pos, end_pos = data
 
-    visited = {}
-    spots = set()
-    priority_queue = []
-    heapq.heappush(priority_queue, (0, pos, Direction.Right, [pos]))
+def part_one(data: ParsedData):
+    forward = lowest_scores(data, [(data.search("S"), Direction.Right)])
+    return best_score(data, forward)
 
-    while priority_queue:
-        cost, pos, direction, path = heapq.heappop(priority_queue)
 
-        if cost > best_score:
-            continue
-
-        if pos == end_pos:
-            for p in path:
-                spots.add(p)
-            continue
-
-        if visited.get((pos, direction), cost) != cost:
-            continue
-        visited[(pos, direction)] = cost
-        x, y = pos
-
-        for next_direction in [
-            Direction.Up,
-            Direction.Left,
-            Direction.Right,
-            Direction.Down,
-        ]:
-            if (direction, next_direction) in {
-                (Direction.Up, Direction.Down),
-                (Direction.Down, Direction.Up),
-                (Direction.Left, Direction.Right),
-                (Direction.Right, Direction.Left),
-            }:
-                continue
-
-            step_cost = 1 if next_direction == direction else 1001
-            next_cost = cost + step_cost
-            next_pos = x + next_direction.value[0], y + next_direction.value[1]
-
-            if grid[next_pos] != "#":
-                heapq.heappush(
-                    priority_queue,
-                    (next_cost, next_pos, next_direction, [*path, next_pos]),
-                )
-
-    return len(spots)
+def part_two(data: ParsedData):
+    forward = lowest_scores(data, [(data.search("S"), Direction.Right)])
+    end_states = [(data.search("E"), facing) for facing in Direction.orthogonal()]
+    backward = lowest_scores(data, end_states, backwards=True)
+    best = best_score(data, forward)
+    return len(
+        {
+            position
+            for (position, facing), score in forward.items()
+            if score + backward.get((position, facing), float("inf")) == best
+        }
+    )
 
 
 # Answers

@@ -1,113 +1,67 @@
-from collections import Counter, deque
-
-from toolz import pipe
-
+from modules import List, digits
 from modules.advent_of_code import solve
+
+ParsedData = List[int | None]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    disk = []
-    index = 0
+def parse(data) -> ParsedData:
+    return (
+        digits(data)
+        .enumerate_map(lambda i, size: [None if i % 2 else i // 2] * size)
+        .flatten()
+    )
 
-    for i, n in enumerate(data):
-        if i % 2:
-            for _ in range(int(n)):
-                disk.append(None)
+
+def compact_blocks(disk: ParsedData) -> ParsedData:
+    disk = disk.deepcopy()
+    left, right = 0, len(disk) - 1
+    while left < right:
+        if disk[left] is not None:
+            left += 1
+        elif disk[right] is None:
+            right -= 1
         else:
-            for _ in range(int(n)):
-                disk.append(index)
-            index += 1
+            disk.swap_items(left, right)
 
     return disk
 
 
-def rearrange_disk(disk):
-    n_none = disk.count(None)
-    for _ in range(len([x for x in disk if x is not None])):
-        try:
-            first_none_index = disk.index(None)
-            disk = disk[:first_none_index] + [disk[-1]] + disk[first_none_index + 1 : -1]
-        except ValueError:
-            pass
-
-    return disk + [None] * n_none
-
-
-def max_adjacent_none(lst):
-    max_count = 0
-    current_count = 0
-
-    for item in lst:
-        if item is None:
-            current_count += 1
+def compact_files(disk: ParsedData) -> ParsedData:
+    disk = disk.deepcopy()
+    files, gaps = {}, List()
+    for block in disk.enumerate_map(lambda i, f: (i, f)).group_runs(lambda b: b[1]):
+        start, file_id = block[0]
+        if file_id is None:
+            gaps.append([start, len(block)])
         else:
-            max_count = max(max_count, current_count)
-            current_count = 0
+            files[file_id] = (start, len(block))
 
-    return max_count
-
-
-def rearrange_disk_fragments(disk):
-    counter = Counter(disk)
-    queue = deque(disk)
-
-    def none_count_on_index(i):
-        index = i
-        count = 0
-        while queue[index] is None:
-            index += 1
-            count += 1
-
-        return count
-
-    for num, count in reversed(counter.items()):
-        if queue.index(num) < queue.index(None):
-            break
-
-        if max_adjacent_none(queue) < count:
+    for file_id in sorted(files, reverse=True):
+        start, size = files[file_id]
+        gap = gaps.find(lambda g: g[0] < start and g[1] >= size)
+        if gap is None:
             continue
 
-        if num is not None:
-            none_index = queue.index(None)
-            count_index = none_count_on_index(none_index)
-            while count > count_index:
-                none_index = queue.index(None, none_index + count_index)
-                count_index = none_count_on_index(none_index)
+        disk[gap[0] : gap[0] + size] = [file_id] * size
+        disk[start : start + size] = [None] * size
+        gap[0] += size
+        gap[1] -= size
 
-            n_index = queue.index(num)
-            if n_index > none_index:
-                for x, y in zip(
-                    range(n_index, n_index + count), range(none_index, none_index + count)
-                ):
-                    queue[x], queue[y] = queue[y], queue[x]
-
-    return list(queue)
+    return disk
 
 
-def get_checksum(disk):
-    result = 0
-    for i, n in enumerate(disk):
-        if n is not None:
-            result += i * int(n)
-    return result
+def checksum(disk: ParsedData) -> int:
+    return disk.enumerate_map(lambda i, file_id: i * (file_id or 0)).sum()
 
 
-def part_one(data):
-    return pipe(
-        data,
-        rearrange_disk,
-        get_checksum,
-    )
+def part_one(data: ParsedData):
+    return checksum(compact_blocks(data))
 
 
-def part_two(data):
-    return pipe(
-        data,
-        rearrange_disk_fragments,
-        get_checksum,
-    )
+def part_two(data: ParsedData):
+    return checksum(compact_files(data))
 
 
 # Answers

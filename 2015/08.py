@@ -1,25 +1,30 @@
+from ast import literal_eval
+
+from modules import List, lines
 from modules.advent_of_code import solve
+
+ParsedData = List[str]
 
 
 # Start coding here
 # ==========================================================================
-def part_one(data):
-    count = 0
-    for line in data.splitlines():
-        count += len(line) - len(eval(line))
-
-    return count
+def parse(data) -> ParsedData:
+    return lines(data)
 
 
-def part_two(data):
-    count = 0
-    for line in data.splitlines():
-        count += len(line.replace("\\", "\\\\").replace('"', '\\"')) - len(line) + 2
+def encode(string: str) -> str:
+    return '"' + string.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
-    return count
+
+def part_one(data: ParsedData):
+    return data.map(lambda string: len(string) - len(literal_eval(string))).sum()
+
+
+def part_two(data: ParsedData):
+    return data.map(lambda string: len(encode(string)) - len(string)).sum()
 
 
 # Answers
 # ==========================================================================
-solve(part_one)
-solve(part_two)
+solve(part_one, parse)
+solve(part_two, parse)

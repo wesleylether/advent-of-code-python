@@ -1,59 +1,37 @@
+from modules import Grid, GridOrientation, GridValueType, List
 from modules.advent_of_code import solve
-from modules.data_structures.grid import Grid, GridValueType, GridOrientation
+
+ParsedData = Grid
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
+def parse(data) -> ParsedData:
     return Grid.from_string(data, GridValueType.Int)
 
 
-def check_neighbours(grid, visited, level, position):
-    count = 0
-    for neighbour in grid.neighbors(
-        position,
-        GridOrientation.Horizontal | GridOrientation.Vertical,
-    ):
-        if level == 8 and neighbour[0] == 9:
-            visited.add(neighbour[1])
-            count += 1
-            continue
+def trail_ends(grid: Grid, position) -> List[tuple[int, int]]:
+    """Every summit (height 9) reachable from `position`, once per distinct trail."""
+    height = grid[position]
+    if height == 9:
+        return List([position])
 
-        if level + 1 == neighbour[0]:
-            count += check_neighbours(grid, visited, neighbour[0], neighbour[1])
-
-    return count
+    return (
+        List(grid.neighbors(position, GridOrientation.Orthogonal))
+        .star_filter(lambda value, _: value == height + 1)
+        .star_map(lambda _, neighbor: trail_ends(grid, neighbor))
+        .flatten()
+    )
 
 
-def part_one(data):
-    count = 0
-    grid = data
-    visited = set()
-
-    for item, position in grid:
-        if len(visited) > 0:
-            count += len(visited)
-            visited = set()
-
-        if item == 0:
-            check_neighbours(grid, visited, item, position)
-
-    return count
+def part_one(data: ParsedData):
+    return (
+        data.find_all(0).map(lambda start: len(trail_ends(data, start).to_set())).sum()
+    )
 
 
-def part_two(data):
-    count = 0
-    grid = data
-    visited = set()
-
-    for item, position in grid:
-        if len(visited) > 0:
-            visited = set()
-
-        if item == 0:
-            count += check_neighbours(grid, visited, item, position)
-
-    return count
+def part_two(data: ParsedData):
+    return data.find_all(0).map(lambda start: len(trail_ends(data, start))).sum()
 
 
 # Answers

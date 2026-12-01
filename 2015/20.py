@@ -1,41 +1,34 @@
+import numpy as np
+
 from modules.advent_of_code import solve
+
+ParsedData = int
 
 
 # Start coding here
 # ==========================================================================
-def part_one(data):
-    target = int(data)
-    houses = [0] * (target // 10)
+def parse(data) -> ParsedData:
+    return int(data)
 
+
+def first_house(target: int, presents: int, max_visits: int | None = None) -> int:
+    houses = np.zeros(target // presents, dtype=np.int64)
     for elf in range(1, len(houses)):
-        for house in range(elf, len(houses), elf):
-            houses[house] += elf * 10
+        last = None if max_visits is None else elf * (max_visits + 1)
+        houses[elf:last:elf] += elf * presents
 
-    for house, presents in enumerate(houses):
-        if presents >= target:
-            return house, presents
-    return None
+    return int(np.argmax(houses >= target))
 
 
-def part_two(data):
-    target = int(data)
-    houses = [0] * (target // 11)
+def part_one(data: ParsedData):
+    return first_house(data, 10)
 
-    for elf in range(1, len(houses)):
-        visit_count = 0
-        for house in range(elf, len(houses), elf):
-            if visit_count >= 50:
-                break
-            houses[house] += elf * 11
-            visit_count += 1
 
-    for house, presents in enumerate(houses):
-        if presents >= target:
-            return house, presents
-    return None
+def part_two(data: ParsedData):
+    return first_house(data, 11, max_visits=50)
 
 
 # Answers
 # ==========================================================================
-# solve(part_one)
-solve(part_two)
+solve(part_one, parse)
+solve(part_two, parse)

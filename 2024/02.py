@@ -1,45 +1,30 @@
+from modules import List, ints, lines
 from modules.advent_of_code import solve
-from modules.data_structures.list import List
+
+ParsedData = List[List[int]]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    return [List(map(int, line.split())) for line in data.splitlines()]
+def parse(data) -> ParsedData:
+    return lines(data).map(ints)
 
 
-def check_numbers(nums):
-    if all(nums[i] < nums[i + 1] <= nums[i] + 3 for i in range(len(nums) - 1)):
-        return True
-    elif all(nums[i] > nums[i + 1] >= nums[i] - 3 for i in range(len(nums) - 1)):
-        return True
-
-    return False
+def is_safe(levels: List[int]) -> bool:
+    diffs = levels.diffs()
+    return diffs.all(lambda d: 1 <= d <= 3) or diffs.all(lambda d: -3 <= d <= -1)
 
 
-def part_one(data):
-    count = 0
-    for numbers in data:
-        if check_numbers(numbers):
-            count += 1
-
-    return count
+def is_safe_with_dampener(levels: List[int]) -> bool:
+    return List(range(len(levels))).any(lambda i: is_safe(levels[:i] + levels[i + 1 :]))
 
 
-def part_two(data):
-    count = 0
-    for numbers in data:
-        if check_numbers(numbers):
-            count += 1
-            continue
+def part_one(data: ParsedData):
+    return data.count_if(is_safe)
 
-        for i in range(len(numbers)):
-            sublist = numbers[:i] + numbers[i + 1 :]
-            if check_numbers(sublist):
-                count += 1
-                break
 
-    return count
+def part_two(data: ParsedData):
+    return data.count_if(is_safe_with_dampener)
 
 
 # Answers

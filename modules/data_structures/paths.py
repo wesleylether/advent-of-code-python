@@ -3,14 +3,6 @@ from collections import deque
 GraphType = dict[str, list[str]]
 
 
-def ensure_node(graph: GraphType, node: str) -> GraphType:
-    if node in graph:
-        return graph
-    g = dict(graph)
-    g[node] = []
-    return g
-
-
 class Paths:
     def __init__(self, graph: GraphType):
         self.graph: GraphType = graph

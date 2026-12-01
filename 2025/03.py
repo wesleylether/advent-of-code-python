@@ -1,5 +1,5 @@
+from modules import List, digits, lines
 from modules.advent_of_code import solve
-from modules.data_structures.list import List
 
 ParsedData = List[List[int]]
 
@@ -7,34 +7,27 @@ ParsedData = List[List[int]]
 # Start coding here
 # ==========================================================================
 def parse(data) -> ParsedData:
-    return List([List([int(x) for x in d]) for d in data.splitlines()])
+    return lines(data).map(digits)
+
+
+def max_joltage(bank: List[int], size: int) -> int:
+    """Greedily pick the largest digit that still leaves room for the rest."""
+    batteries, start = List(), 0
+    for remaining in range(size, 0, -1):
+        window = bank[start : len(bank) - remaining + 1]
+        best = window.max()
+        start += window.index(best) + 1
+        batteries.append(best)
+
+    return int(batteries.join())
 
 
 def part_one(data: ParsedData):
-    return data.map(
-        lambda b: b.combinations(2).star_map(lambda x, y: x * 10 + y).max()
-    ).sum()
+    return data.map(lambda bank: max_joltage(bank, 2)).sum()
 
 
-def part_two(data):
-    batteries = List()
-
-    target_length = 12
-    for battery in data:
-        to_drop = len(battery) - target_length
-        stack = List()
-
-        for n in battery:
-            while to_drop > 0 and stack and stack[-1] < n:
-                stack.pop()
-                to_drop -= 1
-            stack.append(n)
-
-        result = stack[:target_length]
-
-        batteries.append(int("".join(str(x) for x in result)))
-
-    return batteries.sum()
+def part_two(data: ParsedData):
+    return data.map(lambda bank: max_joltage(bank, 12)).sum()
 
 
 # Answers

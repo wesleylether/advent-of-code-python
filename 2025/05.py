@@ -1,5 +1,5 @@
+from modules import List, blocks, ints, lines
 from modules.advent_of_code import solve
-from modules.data_structures.list import List
 
 ParsedData = tuple[List[tuple[int, int]], List[int]]
 
@@ -7,43 +7,33 @@ ParsedData = tuple[List[tuple[int, int]], List[int]]
 # Start coding here
 # ==========================================================================
 def parse(data) -> ParsedData:
-    ranges_lines, id_lines = data.split("\n\n")
-    ranges = List()
-    for r in ranges_lines.splitlines():
-        start, end = r.split("-")
-        ranges.append((int(start), int(end)))
+    ranges, ingredients = blocks(data)
+    return (
+        lines(ranges).map(lambda line: tuple(ints(line, signed=False))),
+        ints(ingredients),
+    )
 
-    return ranges, List([int(x) for x in id_lines.splitlines()])
+
+def merge(ranges: List[tuple[int, int]]) -> List[tuple[int, int]]:
+    def add(merged: List, current: tuple[int, int]) -> List:
+        if merged and current[0] <= merged[-1][1] + 1:
+            return merged[:-1] + [(merged[-1][0], max(merged[-1][1], current[1]))]
+
+        return merged + [current]
+
+    return ranges.sort().reduce(add, List())
 
 
 def part_one(data: ParsedData):
-    ranges, numbers = data
-
-    count = 0
-    for n in numbers:
-        for r1, r2 in ranges:
-            if r1 <= n <= r2:
-                count += 1
-                break
-    return count
+    ranges, ingredients = data
+    return ingredients.count_if(
+        lambda ingredient: ranges.any(lambda r: r[0] <= ingredient <= r[1])
+    )
 
 
-def part_two(data):
+def part_two(data: ParsedData):
     ranges, _ = data
-
-    sorted_ranges = sorted(ranges, key=lambda x: x[0])
-    merged_ranges = List()
-    start, end = sorted_ranges[0]
-
-    for next_start, next_end in sorted_ranges[1:]:
-        if next_start <= end + 1:
-            end = max(end, next_end)
-        else:
-            merged_ranges.append((start, end))
-            start, end = next_start, next_end
-
-    merged_ranges.append((start, end))
-    return sum(end - start + 1 for start, end in merged_ranges)
+    return merge(ranges).star_map(lambda start, end: end - start + 1).sum()
 
 
 # Answers

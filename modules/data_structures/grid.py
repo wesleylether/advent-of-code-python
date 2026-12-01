@@ -1,5 +1,7 @@
 from copy import deepcopy
-from enum import Flag, auto, Enum
+from enum import Enum, Flag, auto
+
+from modules.data_structures.list import List
 
 
 class GridValueType(Enum):
@@ -28,6 +30,9 @@ class GridOrientation(Flag):
     DownLeft = auto()
     DownRight = auto()
 
+    Orthogonal = Horizontal | Vertical
+    All = Horizontal | Vertical | Diagonal
+
 
 class Grid:
     def __init__(self, width, height, default=None, overlap=False):
@@ -36,7 +41,6 @@ class Grid:
         self.default = default
         self.overlap = overlap
         self.grid = [[deepcopy(default) for _ in range(width)] for _ in range(height)]
-        self.current = (0, 0)
 
     @classmethod
     def from_string(cls, string, grid_type: GridValueType = GridValueType.String):
@@ -79,32 +83,39 @@ class Grid:
             self.grid[y % self.height][x % self.width] = value
 
     def __iter__(self):
-        self.current = (-1, 0)
-        return self
+        """Yields `(value, (x, y))` row by row; safe to nest."""
+        for y, row in enumerate(self.grid):
+            for x, cell in enumerate(row):
+                yield cell, (x, y)
 
-    def __next__(self):
-        self.current = (self.current[0] + 1, self.current[1])
+    def __contains__(self, position):
+        return self.is_valid(position)
 
-        if self.current[0] >= self.width:
-            self.current = (0, self.current[1] + 1)
+    def get(self, position, default=None):
+        """Value at `position`, or `default` when it lies outside the grid."""
+        if not self.overlap and not self.is_valid(position):
+            return default
 
-        if self.current[1] >= self.height:
-            raise StopIteration
-
-        x, y = self.current
-        return self.grid[y][x], (x, y)
+        return self[position]
 
     def values(self):
         for y, row in enumerate(self.grid):
             for x, cell in enumerate(row):
                 yield cell
 
+    def positions(self):
+        for y in range(self.height):
+            for x in range(self.width):
+                yield x, y
+
+    def count(self, func) -> int:
+        """Number of cells for which `func(value, position)` is truthy."""
+        return sum(1 for value, position in self if func(value, position))
+
     def neighbors(
         self,
         position,
-        orientations: GridOrientation = GridOrientation.Horizontal
-        | GridOrientation.Vertical
-        | GridOrientation.Diagonal,
+        orientations: GridOrientation = GridOrientation.All,
     ):
         x, y = position
         neighbors = set()
@@ -138,17 +149,15 @@ class Grid:
     def adjacent(
         self,
         position,
-        orientations: GridOrientation = GridOrientation.Horizontal
-        | GridOrientation.Vertical
-        | GridOrientation.Diagonal,
+        orientations: GridOrientation = GridOrientation.All,
     ):
         return [item[0] for item in self.neighbors(position, orientations)]
 
-    def rows(self):
-        return self.grid
+    def rows(self) -> List[List]:
+        return List(self.grid).map(List)
 
-    def columns(self):
-        return [[row[i] for row in self.grid] for i in range(self.width)]
+    def columns(self) -> List[List]:
+        return List(self.grid).transpose()
 
     def search(self, value):
         for y, row in enumerate(self.grid):
@@ -166,25 +175,14 @@ class Grid:
                 if cell == value:
                     yield x, y
 
-    def find_all(self, value):
-        return self.search_all(value)
+    def find_all(self, value) -> List[tuple[int, int]]:
+        return List(self.search_all(value))
 
-    def count_value(self, value):
-        count = 0
-        for row in self.grid:
-            for cell in row:
-                if cell == value:
-                    count += 1
-        return count
+    def count_value(self, value) -> int:
+        return sum(row.count(value) for row in self.grid)
 
     def sum_values(self):
-        sum_value = 0
-        for row in self.grid:
-            for cell in row:
-                if cell is None:
-                    continue
-                sum_value += cell
-        return sum_value
+        return sum(cell for cell in self.values() if cell is not None)
 
     def copy(self):
         return deepcopy(self)

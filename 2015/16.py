@@ -1,54 +1,56 @@
+import operator
 import re
 
+from modules import List, lines
 from modules.advent_of_code import solve
+
+ParsedData = List[dict[str, int]]
+
+MFCSAM = {
+    "children": 3,
+    "cats": 7,
+    "samoyeds": 2,
+    "pomeranians": 3,
+    "akitas": 0,
+    "vizslas": 0,
+    "goldfish": 5,
+    "trees": 3,
+    "cars": 2,
+    "perfumes": 1,
+}
+
+RANGES = {
+    "cats": operator.gt,
+    "trees": operator.gt,
+    "pomeranians": operator.lt,
+    "goldfish": operator.lt,
+}
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    MFCSAM = {
-        "children": 3,
-        "cats": 7,
-        "samoyeds": 2,
-        "pomeranians": 3,
-        "akitas": 0,
-        "vizslas": 0,
-        "goldfish": 5,
-        "trees": 3,
-        "cars": 2,
-        "perfumes": 1,
-    }
-
-    pattern = re.compile(r"(\w+): (\d+)")
-    parse_line = lambda line: [(n, int(v)) for n, v in re.findall(pattern, line)]
-    data = list(map(parse_line, data.splitlines()))
-
-    return data, MFCSAM
+def parse(data) -> ParsedData:
+    return lines(data).map(
+        lambda line: {
+            name: int(value) for name, value in re.findall(r"(\w+): (\d+)", line)
+        }
+    )
 
 
-solve = lambda data, func: next(i for i, line in enumerate(data, 1) if all(func(*p) for p in line))
+def find_sue(sues: ParsedData, matches) -> int:
+    return (
+        sues.map(lambda sue: List(sue.items()).star_map(matches).all()).index(True) + 1
+    )
 
 
-def part_one(data):
-    data, scan_data = data
-
-    return solve(data, lambda name, val: val == scan_data[name])
+def part_one(data: ParsedData):
+    return find_sue(data, lambda name, value: value == MFCSAM[name])
 
 
-def part_two(data):
-    data, scan_data = data
-
-    return solve(
+def part_two(data: ParsedData):
+    return find_sue(
         data,
-        lambda name, val: (
-            val > scan_data[name]
-            if name in ("cats", "trees")
-            else (
-                val < scan_data[name]
-                if name in ("pomeranians", "goldfish")
-                else val == scan_data[name]
-            )
-        ),
+        lambda name, value: RANGES.get(name, operator.eq)(value, MFCSAM[name]),
     )
 
 

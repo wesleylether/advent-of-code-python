@@ -1,34 +1,24 @@
-import heapq
-import re
-import time
-from collections import defaultdict, Counter, deque
-from copy import deepcopy
-from math import gcd
+from modules import List, lines
+from modules.advent_of_code import solve
 
-from modules.advent_of_code import solve, dd, ddd, pp
-from modules import Grid, List
+ParsedData = List[int]
+
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    return data
+def parse(data) -> ParsedData:
+    return lines(data).map(int)
 
 
-def part_one(data):
-    count = 0
-    dd(data)
-    
-    return count
+def part_one(data: ParsedData):
+    return data.most_common(3).product()
 
 
-def part_two(data):
-    count = 0
-    dd(data)
-    
-    return count
+def part_two(data: ParsedData):
+    return data.least_common(3).product()
 
 
 # Answers
 # ==========================================================================
 solve(part_one, parse)
-# solve(part_two, parse)
+solve(part_two, parse)

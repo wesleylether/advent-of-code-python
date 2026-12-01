@@ -1,57 +1,56 @@
 import re
-from collections import defaultdict
-from itertools import permutations
 
+from modules import List, lines
 from modules.advent_of_code import solve
+
+ParsedData = dict[tuple[str, str], int]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    people = set()
-    happiness = defaultdict(dict)
-
-    for line in data.splitlines():
-        d = re.findall(
-            r"(\w+) would (gain|lose) (\d+) happiness units by sitting next to (\w+).", line
-        )[0]
-        person1, sign, value, person2 = d
-        value = int(value) if sign == "gain" else -int(value)
-
-        people.add(person1)
-        people.add(person2)
-
-        happiness[person1][person2] = value
-
-    return people, happiness
+def parse(data) -> ParsedData:
+    pattern = (
+        r"(\w+) would (gain|lose) (\d+) happiness units by sitting next to (\w+)\."
+    )
+    return (
+        lines(data)
+        .map(lambda line: re.match(pattern, line).groups())
+        .star_map(
+            lambda person, sign, units, neighbour: (
+                (person, neighbour),
+                int(units) if sign == "gain" else -int(units),
+            )
+        )
+        .to_dict()
+    )
 
 
-def calculate_happiness(people, happiness):
-    max_happiness = 0
-    for arrangement in permutations(people):
-        current_happiness = 0
-        for i in range(len(arrangement)):
-            current_happiness += happiness[arrangement[i]][arrangement[(i + 1) % len(arrangement)]]
-            current_happiness += happiness[arrangement[(i + 1) % len(arrangement)]][arrangement[i]]
-        max_happiness = max(max_happiness, current_happiness)
-    return max_happiness
+def happiness(table: List[str], preferences: ParsedData) -> int:
+    return (
+        (table + table[:1])
+        .pairs()
+        .star_map(lambda a, b: preferences.get((a, b), 0) + preferences.get((b, a), 0))
+        .sum()
+    )
 
 
-def part_one(data):
-    people, happiness = data
+def optimal_happiness(people: List[str], preferences: ParsedData) -> int:
+    host, guests = people[0], people[1:]
+    return (
+        guests.permutations(len(guests))
+        .map(lambda seating: happiness(List([host]) + seating, preferences))
+        .max()
+    )
 
-    return calculate_happiness(people, happiness)
+
+def part_one(data: ParsedData):
+    people = List(dict.fromkeys(person for person, _ in data))
+    return optimal_happiness(people, data)
 
 
-def part_two(data):
-    people, happiness = data
-
-    for person in people:
-        happiness["me"][person] = 0
-        happiness[person]["me"] = 0
-    people.add("me")
-
-    return calculate_happiness(people, happiness)
+def part_two(data: ParsedData):
+    people = List(dict.fromkeys(person for person, _ in data))
+    return optimal_happiness(people + ["me"], data)
 
 
 # Answers

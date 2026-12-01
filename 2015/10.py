@@ -1,36 +1,34 @@
+from itertools import groupby
+
+from modules import List
 from modules.advent_of_code import solve
+
+ParsedData = str
 
 
 # Start coding here
 # ==========================================================================
-def look_and_say(sequence):
-    result = ""
-    i = 0
-    while i < len(sequence):
-        count = 1
-        while i + 1 < len(sequence) and sequence[i] == sequence[i + 1]:
-            i += 1
-            count += 1
-        result += str(count) + sequence[i]
-        i += 1
-    return result
+def parse(data) -> ParsedData:
+    return data.strip()
 
 
-def part_one(data, steps):
-    count = data
-    for _ in range(steps):
-        count = look_and_say(count)
-    return len(count)
+def look_and_say(sequence: str) -> str:
+    return "".join(f"{len(list(group))}{digit}" for digit, group in groupby(sequence))
 
 
-def part_two(data, steps):
-    count = data
-    for _ in range(steps):
-        count = look_and_say(count)
-    return len(count)
+def play(sequence: str, steps: int) -> str:
+    return List(range(steps)).reduce(lambda current, _: look_and_say(current), sequence)
+
+
+def part_one(data: ParsedData, steps):
+    return len(play(data, steps))
+
+
+def part_two(data: ParsedData, steps):
+    return len(play(data, steps))
 
 
 # Answers
 # ==========================================================================
-solve(part_one, None, 40)
-solve(part_two, None, 50)
+solve(part_one, parse, 40)
+solve(part_two, parse, 50)

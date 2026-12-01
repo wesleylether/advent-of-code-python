@@ -1,31 +1,21 @@
+from modules import List
 from modules.advent_of_code import solve
-from modules.data_structures.list import List
 
-ParsedData = List[str]
+ParsedData = List[int]
 
 
 # Start coding here
 # ==========================================================================
 def parse(data) -> ParsedData:
-    return List(data)
+    return List(data.strip()).map(lambda char: 1 if char == "(" else -1)
 
 
 def part_one(data: ParsedData):
-    return data.reduce(
-        lambda carry, item: carry + 1 if item == "(" else carry - 1,
-        0,
-    )
+    return data.sum()
 
 
 def part_two(data: ParsedData):
-    count = {"a": 0, "b": 0}
-    for i, char in data.enumerate():
-        count["a"] += 1 if char == "(" else -1
-
-        if count["a"] == -1 and count["b"] == 0:
-            count["b"] = i + 1
-
-    return count["b"]
+    return data.accumulate().index(-1) + 1
 
 
 # Answers

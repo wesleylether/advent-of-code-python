@@ -1,6 +1,5 @@
+from modules import Grid, List
 from modules.advent_of_code import solve
-from modules.data_structures.grid import Grid
-from modules.data_structures.list import List
 
 ParsedData = Grid
 
@@ -11,44 +10,22 @@ def parse(data) -> ParsedData:
     return Grid.from_string(data)
 
 
+def accessible(grid: Grid) -> List[tuple[int, int]]:
+    return grid.find_all("@").filter(lambda roll: grid.adjacent(roll).count("@") < 4)
+
+
 def part_one(data: ParsedData):
-    count = 0
-    for rol, position in data:
-        adjacent = 0
-        for a in data.adjacent(position):
-            if a == "@":
-                adjacent += 1
-
-        if adjacent < 4 and rol == "@":
-            count += 1
-
-    return count
+    return len(accessible(data))
 
 
-def part_two(data):
-    count = 0
-    grid = data
-    changed = True
+def part_two(data: ParsedData):
+    grid, removed = data.copy(), 0
+    while rolls := accessible(grid):
+        for roll in rolls:
+            grid[roll] = "."
+        removed += len(rolls)
 
-    while changed:
-        changed = False
-        removed = List()
-        for rol, position in grid:
-            adjacent = 0
-            for a in data.adjacent(position):
-                if a == "@":
-                    adjacent += 1
-
-            if adjacent < 4 and rol == "@":
-                count += 1
-                removed.append(position)
-
-        if removed.length() > 0:
-            changed = True
-            for position in removed:
-                grid[position] = "."
-
-    return count
+    return removed
 
 
 # Answers

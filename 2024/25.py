@@ -1,38 +1,29 @@
+import operator
+
+from modules import Grid, List, blocks
 from modules.advent_of_code import solve
-from modules.data_structures.grid import Grid
+
+ParsedData = tuple[List[List[int]], List[List[int]]]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    locks = []
-    keys = []
-    for grid_input in data.split("\n\n"):
-        grid = Grid.from_string(grid_input)
-        combination = [x.count("#") - 1 for x in grid.columns()]
-        if grid[0, 0] == "#":
-            locks.append((combination, grid))
-        else:
-            keys.append((combination, grid))
-
-    return locks, keys
+def parse(data) -> ParsedData:
+    grids = blocks(data).map(Grid.from_string)
+    heights = lambda grid: grid.columns().map(lambda column: column.count("#") - 1)
+    is_lock = lambda grid: grid[0, 0] == "#"
+    return grids.filter(is_lock).map(heights), grids.filter(
+        lambda g: not is_lock(g)
+    ).map(heights)
 
 
-def part_one(data):
-    count = 0
+def fits(lock: List[int], key: List[int]) -> bool:
+    return lock.zip(key).star_map(operator.add).all(lambda height: height <= 5)
+
+
+def part_one(data: ParsedData):
     locks, keys = data
-    for lock_combination, _ in locks:
-        for key_combination, _ in keys:
-            fits = True
-            for i in range(len(lock_combination)):
-                if lock_combination[i] + key_combination[i] > 5:
-                    fits = False
-                    break
-
-            if fits:
-                count += 1
-
-    return count
+    return locks.cartesian(keys).star_count_if(fits)
 
 
 # Answers

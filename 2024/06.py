@@ -1,98 +1,45 @@
+from modules import Direction, Grid
 from modules.advent_of_code import solve
-from modules.enums import Direction
-from modules.data_structures.grid import Grid, GridOrientation
+
+ParsedData = tuple[Grid, tuple[int, int]]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
+def parse(data) -> ParsedData:
     grid = Grid.from_string(data)
     return grid, grid.search("^")
 
 
-def get_direction(direction):
-    match direction:
-        case Direction.Up:
-            return Direction.Right
-        case Direction.Right:
-            return Direction.Down
-        case Direction.Down:
-            return Direction.Left
-        case Direction.Left:
-            return Direction.Up
+def patrol(grid: Grid, start, obstacle=None) -> tuple[set[tuple[int, int]], bool]:
+    """Positions the guard visits, and whether the guard ends up in a loop."""
+    position, direction = start, Direction.Up
+    seen = set()
 
-    return direction
+    while (position, direction) not in seen:
+        seen.add((position, direction))
+        ahead = direction.move(position)
+        if ahead not in grid:
+            return {p for p, _ in seen}, False
 
+        if grid[ahead] == "#" or ahead == obstacle:
+            direction = direction.turn_right()
+        else:
+            position = ahead
 
-def get_next(current, direction):
-    match direction:
-        case Direction.Up:
-            return current[0], current[1] - 1
-        case Direction.Right:
-            return current[0] + 1, current[1]
-        case Direction.Down:
-            return current[0], current[1] + 1
-        case Direction.Left:
-            return current[0] - 1, current[1]
-    return current
+    return {p for p, _ in seen}, True
 
 
-visited = set()
+def part_one(data: ParsedData):
+    grid, start = data
+    path, _ = patrol(grid, start)
+    return len(path)
 
 
-def part_one(data):
-    grid, current = data
-    direction = Direction.Up
-
-    while True:
-        try:
-            grid[current] = "X"
-            visited.add(current)
-
-            while grid[get_next(current, direction)] == "#":
-                direction = get_direction(direction)
-
-            current = get_next(current, direction)
-        except IndexError:
-            break
-
-    return grid.count_value("X")
-
-
-def part_two(data):
-    count = 0
-    grid, start_position = data
-    done = set()
-    for v in visited:
-        for item, position in grid.neighbors(
-            v,
-            GridOrientation.Horizontal | GridOrientation.Vertical,
-        ):
-            if position in done:
-                continue
-            done.add(position)
-
-            current = start_position
-            direction = Direction.Up
-            seen = set()
-            if item == ".":
-                while True:
-                    try:
-                        if (current, direction) in seen:
-                            count += 1
-                            break
-                        seen.add((current, direction))
-                        while (
-                            grid[get_next(current, direction)] == "#"
-                            or get_next(current, direction) == position
-                        ):
-                            direction = get_direction(direction)
-
-                        current = get_next(current, direction)
-                    except IndexError:
-                        break
-
-    return count
+def part_two(data: ParsedData):
+    grid, start = data
+    path, _ = patrol(grid, start)
+    return sum(patrol(grid, start, obstacle)[1] for obstacle in path - {start})
 
 
 # Answers

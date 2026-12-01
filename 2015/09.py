@@ -1,58 +1,37 @@
 import re
-from itertools import permutations
+from collections import defaultdict
 
+from modules import List, lines
 from modules.advent_of_code import solve
+
+ParsedData = dict[str, dict[str, int]]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    directions = {}
-    for direction in data.splitlines():
-        match = re.match(r"(\w+) to (\w+) = (\d+)", direction)
-        if match:
-            start, end, distance = match.groups()
-            if start not in directions:
-                directions[start] = {}
+def parse(data) -> ParsedData:
+    distances = defaultdict(dict)
+    for start, end, distance in lines(data).map(
+        lambda line: re.match(r"(\w+) to (\w+) = (\d+)", line).groups()
+    ):
+        distances[start][end] = distances[end][start] = int(distance)
 
-            if end not in directions:
-                directions[end] = {}
-
-            directions[start][end] = int(distance)
-            directions[end][start] = int(distance)
-
-    return directions, list(directions.keys())
+    return distances
 
 
-def calculate_route_distance(route, directions):
-    total_distance = 0
-    for i in range(len(route) - 1):
-        total_distance += directions[route[i]][route[i + 1]]
-    return total_distance
+def route_lengths(distances: ParsedData) -> List[int]:
+    cities = List(distances)
+    return cities.permutations(len(cities)).map(
+        lambda route: route.pairs().star_map(lambda a, b: distances[a][b]).sum()
+    )
 
 
-def part_one(data):
-    directions, cities = data
-
-    shortest_distance = float("inf")
-    for route in permutations(cities):
-        current_distance = calculate_route_distance(route, directions)
-        if current_distance < shortest_distance:
-            shortest_distance = current_distance
-
-    return shortest_distance
+def part_one(data: ParsedData):
+    return route_lengths(data).min()
 
 
-def part_two(data):
-    directions, cities = data
-
-    longest_distance = float("-inf")
-    for route in permutations(cities):
-        current_distance = calculate_route_distance(route, directions)
-        if current_distance > longest_distance:
-            longest_distance = current_distance
-
-    return longest_distance
+def part_two(data: ParsedData):
+    return route_lengths(data).max()
 
 
 # Answers

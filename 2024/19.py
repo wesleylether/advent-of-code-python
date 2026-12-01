@@ -1,49 +1,39 @@
-from functools import lru_cache
+from functools import cache
 
+from modules import List, blocks, lines
 from modules.advent_of_code import solve
+
+ParsedData = tuple[tuple[str, ...], List[str]]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    patterns_input, lines = data.split("\n\n")
-    patterns = patterns_input.split(", ")
-    patterns = sorted(patterns, key=lambda x: (-len(x), x))
-    return patterns, lines.splitlines()
+def parse(data) -> ParsedData:
+    patterns, designs = blocks(data)
+    return tuple(patterns.split(", ")), lines(designs)
 
 
-@lru_cache(None)
-def check_pattern(patterns: tuple[str, ...], line: str) -> int:
-    if not line:
+@cache
+def arrangements(patterns: tuple[str, ...], design: str) -> int:
+    if not design:
         return 1
 
-    count = 0
-    for pattern in patterns:
-        if line.startswith(pattern):
-            count += check_pattern(patterns, line[len(pattern) :])
-
-    return count
-
-
-def part_one(data):
-    patterns, lines = data
-
-    count = 0
-    for line in lines:
-        if check_pattern(tuple(patterns), line) > 0:
-            count += 1
-
-    return count
+    return (
+        List(patterns)
+        .filter(design.startswith)
+        .map(lambda pattern: arrangements(patterns, design[len(pattern) :]))
+        .sum()
+    )
 
 
-def part_two(data):
-    patterns, lines = data
+def part_one(data: ParsedData):
+    patterns, designs = data
+    return designs.count_if(lambda design: arrangements(patterns, design))
 
-    count = 0
-    for line in lines:
-        count += check_pattern(tuple(patterns), line)
 
-    return count
+def part_two(data: ParsedData):
+    patterns, designs = data
+    return designs.map(lambda design: arrangements(patterns, design)).sum()
 
 
 # Answers

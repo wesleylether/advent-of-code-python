@@ -1,60 +1,37 @@
-import re
-
+from modules import List, blocks, ints
 from modules.advent_of_code import solve
+
+ParsedData = List[List[int]]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    parsed_data = []
-    for group in data.split("\n\n"):
-        lines = group.splitlines()
-        parsed_data.append(
-            {
-                "A": tuple(int(n) for n in re.findall(r"(\d+)", lines[0])),
-                "B": tuple(int(n) for n in re.findall(r"(\d+)", lines[1])),
-                "P": tuple(int(n) for n in re.findall(r"(\d+)", lines[2])),
-            }
-        )
-    return parsed_data
+def parse(data) -> ParsedData:
+    return blocks(data).map(ints)
 
 
-def part_one(data):
-    count = 0
+def tokens(machine: List[int], offset: int = 0, max_presses: int | None = None) -> int:
+    """Solve both button equations with Cramer's rule; 0 tokens when impossible."""
+    ax, ay, bx, by, px, py = machine
+    px, py = px + offset, py + offset
+    determinant = ax * by - ay * bx
+    a, a_rest = divmod(px * by - py * bx, determinant)
+    b, b_rest = divmod(ax * py - ay * px, determinant)
 
-    for d in data:
-        for a in range(1, 101):
-            for b in range(1, 101):
-                if (
-                    d["P"][0] == a * d["A"][0] + b * d["B"][0]
-                    and d["P"][1] == a * d["A"][1] + b * d["B"][1]
-                ):
-                    count += a * 3 + b
+    if a_rest or b_rest or a < 0 or b < 0:
+        return 0
+    if max_presses is not None and (a > max_presses or b > max_presses):
+        return 0
 
-    return count
+    return 3 * a + b
 
 
-def part_two(data):
-    count = 0
+def part_one(data: ParsedData):
+    return data.map(lambda machine: tokens(machine, max_presses=100)).sum()
 
-    for d in data:
-        a1, a2 = d["A"]
-        b1, b2 = d["B"]
-        p1, p2 = d["P"]
 
-        p1 += 10000000000000
-        p2 += 10000000000000
-
-        new_b1 = b1 * a2 - b2 * a1
-        new_c1 = p1 * a2 - p2 * a1
-
-        e = new_c1 / new_b1
-        d = (p1 - b1 * e) / a1
-
-        if d % 1 == 0 and e % 1 == 0:
-            count += int(d * 3 + e)
-
-    return count
+def part_two(data: ParsedData):
+    return data.map(lambda machine: tokens(machine, offset=10_000_000_000_000)).sum()
 
 
 # Answers

@@ -1,40 +1,24 @@
+from modules import List, ints, lines
 from modules.advent_of_code import solve
-from modules.data_structures.list import List
+
+ParsedData = List[List[int]]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    left = List()
-    right = List()
-    for line in data.splitlines():
-        l, r = line.split()
-        left.append(int(l))
-        right.append(int(r))
-
-    left.sort()
-    right.sort()
-    return left, right
+def parse(data) -> ParsedData:
+    return lines(data).map(ints).transpose().map(lambda column: column.sort())
 
 
-def part_one(data):
-    count = 0
+def part_one(data: ParsedData):
     left, right = data
-
-    for i in range(len(left)):
-        count += abs(left[i] - right[i])
-
-    return count
+    return left.zip(right).star_map(lambda l, r: abs(l - r)).sum()
 
 
-def part_two(data):
-    count = 0
+def part_two(data: ParsedData):
     left, right = data
-
-    for i in range(len(left)):
-        count += left[i] * right.count(left[i])
-
-    return count
+    counts = right.counts()
+    return left.map(lambda number: number * counts[number]).sum()
 
 
 # Answers

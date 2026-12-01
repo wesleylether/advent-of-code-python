@@ -1,60 +1,48 @@
 import random
-from collections import defaultdict
 
+from modules import List, blocks, lines
 from modules.advent_of_code import solve
+
+ParsedData = tuple[str, List[tuple[str, str]]]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    lines, molecule = data.split("\n\n")
-    replacements = defaultdict(list)
-    for r_key, r_replacement in [l.split(" => ") for l in lines.split("\n")]:
-        replacements[r_key].append(r_replacement)
-    molecule = molecule.strip()
-
-    return molecule, replacements.items()
+def parse(data) -> ParsedData:
+    replacements, molecule = blocks(data)
+    return molecule.strip(), lines(replacements).map(lambda l: tuple(l.split(" => ")))
 
 
-def part_one(data):
+def replace_once(molecule: str, source: str, target: str) -> set[str]:
+    return {
+        molecule[:i] + target + molecule[i + len(source) :]
+        for i in range(len(molecule))
+        if molecule.startswith(source, i)
+    }
+
+
+def part_one(data: ParsedData):
     molecule, replacements = data
-    results = set()
-    for key, values in replacements:
-        for value in values:
-            for i in range(len(molecule)):
-                if molecule[i : i + len(key)] == key:
-                    results.add(molecule[:i] + value + molecule[i + len(key) :])
-    return len(results)
+    return len(
+        set().union(*replacements.star_map(lambda s, t: replace_once(molecule, s, t)))
+    )
 
 
-def part_two(data):
-    count = 0
+def part_two(data: ParsedData):
     molecule, replacements = data
+    reductions = replacements.star_map(lambda source, target: (target, source))
 
-    reverse_replacements = []
-    for key, values in replacements:
-        for value in values:
-            reverse_replacements.append((value, key))
-
-    random.shuffle(reverse_replacements)
-
-    target = molecule
-
-    while target != "e":
-        replaced = False
-        for key, value in reverse_replacements:
-            if key in target:
-                target = target.replace(key, value, 1)
-                count += 1
-                replaced = True
+    while True:
+        random.shuffle(reductions)
+        target, steps = molecule, 0
+        while target != "e":
+            reduction = reductions.find(lambda r: r[0] in target)
+            if reduction is None:
                 break
-        if not replaced:
-            print("No replacement found, shuffle and try again")
-            target = molecule
-            count = 0
-            random.shuffle(reverse_replacements)
-
-    return count
+            target = target.replace(*reduction, 1)
+            steps += 1
+        else:
+            return steps
 
 
 # Answers

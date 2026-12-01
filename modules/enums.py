@@ -16,6 +16,36 @@ class Direction(BaseEnum):
     Left = (-1, 0)
     UpLeft = (-1, -1)
 
+    @property
+    def dx(self) -> int:
+        return self.value[0]
+
+    @property
+    def dy(self) -> int:
+        return self.value[1]
+
+    def move(self, position: tuple[int, int], steps: int = 1) -> tuple[int, int]:
+        """Position after `steps` steps in this direction (y grows downwards)."""
+        return position[0] + self.dx * steps, position[1] + self.dy * steps
+
+    def turn_right(self) -> "Direction":
+        return Direction((-self.dy, self.dx))
+
+    def turn_left(self) -> "Direction":
+        return Direction((self.dy, -self.dx))
+
+    def opposite(self) -> "Direction":
+        return Direction((-self.dx, -self.dy))
+
+    @classmethod
+    def orthogonal(cls) -> list["Direction"]:
+        return [cls.Up, cls.Right, cls.Down, cls.Left]
+
+    @classmethod
+    def from_arrow(cls, arrow: str) -> "Direction":
+        """Direction for one of the arrow characters `^`, `>`, `v` or `<`."""
+        return {"^": cls.Up, ">": cls.Right, "v": cls.Down, "<": cls.Left}[arrow]
+
 
 class Navigation(BaseEnum):
     North = (0, -1)

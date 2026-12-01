@@ -1,30 +1,34 @@
-import hashlib
+from hashlib import md5
+from itertools import count
 
 from modules.advent_of_code import solve
+
+ParsedData = str
 
 
 # Start coding here
 # ==========================================================================
-def calculate_hash(data, value):
-    count = 0
-    while True:
-        hash_value = hashlib.md5(f"{data}{count}".encode()).hexdigest()
-        if hash_value.startswith(value):
-            break
-        count += 1
-
-    return count
+def parse(data) -> ParsedData:
+    return data.strip()
 
 
-def part_one(data):
-    return calculate_hash(data, "00000")
+def mine(secret: str, prefix: str) -> int:
+    return next(
+        number
+        for number in count()
+        if md5(f"{secret}{number}".encode()).hexdigest().startswith(prefix)
+    )
 
 
-def part_two(data):
-    return calculate_hash(data, "000000")
+def part_one(data: ParsedData):
+    return mine(data, "00000")
+
+
+def part_two(data: ParsedData):
+    return mine(data, "000000")
 
 
 # Answers
 # ==========================================================================
-solve(part_one)
-solve(part_two)
+solve(part_one, parse)
+solve(part_two, parse)

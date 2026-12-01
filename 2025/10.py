@@ -1,175 +1,88 @@
-import heapq
 import re
-import time
-from collections import defaultdict, Counter, deque
-from copy import deepcopy
-from math import gcd
+from dataclasses import dataclass
+from functools import cache
 
-from modules.advent_of_code import solve, dd, ddd, pp
-from modules import Grid, List
+from modules import List, ints
+from modules.advent_of_code import solve
 
-ParsedData = List[dict[str, List[str | int]]]
+Counters = tuple[int, ...]
+
+
+@dataclass(frozen=True)
+class Machine:
+    lights: Counters
+    buttons: tuple[Counters, ...]
+    joltage: Counters
+
+    def effect(self, presses: List[Counters]) -> Counters:
+        """How much each counter goes up when every button in `presses` is pressed once."""
+        return tuple(
+            presses.count_if(lambda button: counter in button)
+            for counter in range(len(self.joltage))
+        )
+
+
+ParsedData = List[Machine]
 
 
 # Start coding here
 # ==========================================================================
 def parse(data) -> ParsedData:
-    d = List()
-    for line in data.splitlines():
-        matches = re.match(r"\[(.+)\]\s(.+)\s\{(.+)\}", line)
-        lights = List(l for l in matches[1])
-        buttons = List(
-            List(map(int, re.findall(r"\d+", n))) for n in matches[2].split()
+    pattern = r"\[(.+)\]\s(.+)\s\{(.+)\}"
+    return List(re.findall(pattern, data)).star_map(
+        lambda lights, buttons, joltage: Machine(
+            lights=tuple(int(light == "#") for light in lights),
+            buttons=tuple(tuple(ints(button)) for button in buttons.split()),
+            joltage=tuple(ints(joltage)),
         )
-        joltage = List(map(int, re.findall(r"\d+", matches[3])))
-        d.append(
-            {
-                "lights": lights,
-                "buttons": buttons,
-                "joltage": joltage,
-            }
+    )
+
+
+def button_combinations(machine: Machine) -> dict[Counters, List[tuple[Counters, int]]]:
+    """Every combination of buttons pressed at most once, grouped by parity of its effect."""
+    buttons = List(machine.buttons)
+    return (
+        List(range(len(buttons) + 1))
+        .map(buttons.combinations)
+        .chain()
+        .map(lambda presses: (machine.effect(presses), len(presses)))
+        .group_by(lambda option: tuple(counter % 2 for counter in option[0]))
+    )
+
+
+def fewest_presses_lights(machine: Machine) -> int:
+    return button_combinations(machine)[machine.lights].star_map(lambda _, n: n).min()
+
+
+def fewest_presses_joltage(machine: Machine) -> int | float:
+    """Any solution is `once + 2 * rest` with `once` pressing buttons at most once."""
+    options = button_combinations(machine)
+
+    @cache
+    def fewest(joltage: Counters) -> int | float:
+        if not any(joltage):
+            return 0
+
+        parity = tuple(counter % 2 for counter in joltage)
+        return min(
+            (
+                presses
+                + 2 * fewest(tuple((j - e) // 2 for j, e in zip(joltage, effect)))
+                for effect, presses in options.get(parity, [])
+                if all(e <= j for e, j in zip(effect, joltage))
+            ),
+            default=float("inf"),
         )
-    return d
 
-
-def find_min_operators(start_list, target_list, operators):
-    start_state = tuple(start_list)
-    target_state = tuple(target_list)
-
-    if start_state == target_state:
-        return 0
-
-    queue = deque([start_state])
-    distance = {start_state: 0}
-    path = {start_state: None}
-
-    def apply_operator(state, op):
-        new_list = list(state)
-        for index in op:
-            new_list[index] = "#" if new_list[index] == "." else "."
-        return tuple(new_list)
-
-    while queue:
-        current_state = queue.popleft()
-
-        for op in operators:
-            next_state = apply_operator(current_state, op)
-
-            if next_state not in distance:
-                distance[next_state] = distance[current_state] + 1
-                path[next_state] = (
-                    current_state,
-                    op,
-                )
-
-                if next_state == target_state:
-                    min_steps = distance[target_state]
-
-                    sequence = []
-                    temp_state = target_state
-                    while path[temp_state] is not None:
-                        parent_state, operator_used = path[temp_state]
-                        sequence.append(operator_used)
-                        temp_state = parent_state
-
-                    sequence.reverse()
-
-                    return min_steps
-
-                queue.append(next_state)
-
-    return 0
+    return fewest(machine.joltage)
 
 
 def part_one(data: ParsedData):
-    count = 0
-    for d in data:
-        count += find_min_operators(
-            ["." for _ in range(len(d["lights"]))], d["lights"], d["buttons"]
-        )
-
-    return count
+    return data.map(fewest_presses_lights).sum()
 
 
-def find_min_additive_operators(start_list, target_list, index_operators):
-    start_state = tuple(start_list)
-    target_state = tuple(target_list)
-    N = len(target_list)
-
-    if start_state == target_state:
-        return 0
-
-    queue = deque([start_state])
-    distance = {start_state: 0}
-    path = {start_state: None}
-
-    def apply_operator_add_by_index(state, operator_indices):
-        new_list = list(state)
-
-        for index in operator_indices:
-            if 0 <= index < N:
-                new_list[index] += 1
-            else:
-                raise IndexError(
-                    f"Operator {operator_indices} bevat ongeldige index {index} voor array van lengte {N}"
-                )
-
-        return tuple(new_list)
-
-    while queue:
-        current_state = queue.popleft()
-
-        for op_indices in index_operators:
-            try:
-                next_state = apply_operator_add_by_index(current_state, op_indices)
-            except IndexError as e:
-                print(f"Fout: {e}")
-                continue
-
-            if any(next_state[i] > target_state[i] for i in range(N)):
-                continue
-
-            if next_state in distance:
-                continue
-
-            new_distance = distance[current_state] + 1
-
-            distance[next_state] = new_distance
-            path[next_state] = (current_state, op_indices)
-
-            if next_state == target_state:
-                min_steps = new_distance
-
-                sequence = []
-                temp_state = next_state
-                while path[temp_state] is not None:
-                    _, operator_used = path[temp_state]
-                    sequence.append(operator_used)
-                    temp_state = path[temp_state][0]
-
-                sequence.reverse()
-
-                operator_counts = {}
-                for op in index_operators:
-                    count = sequence.count(tuple(op))
-                    if count > 0:
-                        operator_counts[tuple(op)] = count
-
-                return min_steps
-
-            queue.append(next_state)
-
-    return 0
-
-
-def part_two(data):
-    count = 0
-    for d in data:
-        count += find_min_additive_operators(
-            [0 for _ in range(len(d["joltage"]))], d["joltage"], d["buttons"]
-        )
-
-    return count
+def part_two(data: ParsedData):
+    return data.map(fewest_presses_joltage).sum()
 
 
 # Answers

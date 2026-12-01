@@ -1,66 +1,44 @@
-import re
-
+from modules import List, lines
 from modules.advent_of_code import solve
-from modules.data_structures.list import List
 
 ParsedData = List[str]
+
+OPERATIONS = {"+": List.sum, "*": List.product}
 
 
 # Start coding here
 # ==========================================================================
 def parse(data) -> ParsedData:
-    return List(data.splitlines())
+    return lines(data)
 
 
 def part_one(data: ParsedData):
-    numbers = List()
-    for l in data:
-        numbers.append(re.findall(r"\S+", l))
+    return (
+        data.map(str.split)
+        .map(List)
+        .transpose()
+        .map(lambda problem: OPERATIONS[problem[-1]](problem[:-1].map(int)))
+        .sum()
+    )
 
-    numbers = numbers.map(lambda x: List(x).map(lambda y: int(y) if y.isdigit() else y))
-    total = List()
-    for equation in numbers.transpose():
-        operator = equation.pop()
-        match operator:
-            case "+":
-                total.append(equation.sum())
-            case "*":
-                total.append(equation.product())
 
-    return total.sum()
+def solve_vertical(columns: List[str]) -> int:
+    """Each column is one number (top to bottom) with the operator below it."""
+    operator = columns.map(lambda column: column[-1]).join().strip()
+    return OPERATIONS[operator](columns.map(lambda column: int(column[:-1])))
 
 
 def part_two(data: ParsedData):
-    calculations = List()
-    numbers = List()
-
-    max_width = max(len(line) for line in data)
-    padded_data = [line.ljust(max_width) for line in data]
-
-    cols = list(zip(*padded_data))
-
-    for col in reversed(cols):
-        n = ""
-        for f in col:
-            if f in ("+", "*"):
-                if n.strip():
-                    numbers.append(int(n.strip()))
-
-                match f:
-                    case "+":
-                        calculations.append(numbers.sum())
-                    case "*":
-                        calculations.append(numbers.product())
-
-                numbers = List()
-                n = ""
-            else:
-                n += f
-
-        if n.strip():
-            numbers.append(int(n.strip()))
-
-    return calculations.sum()
+    width = data.map(len).max()
+    return (
+        data.map(lambda line: line.ljust(width))
+        .transpose()
+        .map(List.join)
+        .group_runs(lambda column: column.strip() == "")
+        .filter(lambda columns: columns[0].strip())
+        .map(solve_vertical)
+        .sum()
+    )
 
 
 # Answers

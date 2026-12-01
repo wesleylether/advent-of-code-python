@@ -1,42 +1,38 @@
-import re
-
+from modules import List, ints
 from modules.advent_of_code import solve
-from modules.data_structures.list import List
+
+ParsedData = List[List[int]]
 
 
 # Start coding here
 # ==========================================================================
-def parse(data):
-    d = List()
-    for numbers in data.split(","):
-        matches = re.match(r"(\d+)-(\d+)", numbers)
-        d.append((int(matches.group(1)), int(matches.group(2))))
-    return d
+def parse(data) -> ParsedData:
+    return ints(data, signed=False).chunk(2)
 
 
-def part_one(data):
-    false_ids = List()
-    for left, right in data:
-        for n in range(left, right + 1):
-            if len(str(n)) % 2 == 1:
-                continue
-
-            mid = len(str(n)) // 2
-            if str(n)[:mid] == str(n)[mid:]:
-                false_ids.append(n)
-
-    return false_ids.sum()
+def is_repeated_twice(number: int) -> bool:
+    digits = str(number)
+    middle = len(digits) // 2
+    return len(digits) % 2 == 0 and digits[:middle] == digits[middle:]
 
 
-def part_two(data):
-    false_ids = List()
-    for left, right in data:
-        for n in range(left, right + 1):
-            s = str(n)
-            if s in (s + s)[1:-1]:
-                false_ids.append(n)
+def is_repeated(number: int) -> bool:
+    digits = str(number)
+    return digits in (digits + digits)[1:-1]
 
-    return false_ids.sum()
+
+def invalid_ids(ranges: ParsedData, is_invalid) -> int:
+    return ranges.star_map(
+        lambda first, last: List(range(first, last + 1)).filter(is_invalid).sum()
+    ).sum()
+
+
+def part_one(data: ParsedData):
+    return invalid_ids(data, is_repeated_twice)
+
+
+def part_two(data: ParsedData):
+    return invalid_ids(data, is_repeated)
 
 
 # Answers
