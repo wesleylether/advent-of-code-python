@@ -19,10 +19,8 @@ from collections import defaultdict, Counter, deque
 from copy import deepcopy
 from math import gcd
 
-from modules.advent_of_code import solve
-from modules.grid import Grid
-from modules.helpers import dd, ddd, pp
-from modules.list import List
+from modules.advent_of_code import solve, dd, ddd, pp
+from modules import Grid, List
 
 # Start coding here
 # ==========================================================================

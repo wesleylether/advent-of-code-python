@@ -1,5 +1,6 @@
 import inspect
 import os
+import pprint
 from pathlib import Path
 
 import requests
@@ -7,7 +8,6 @@ import yaml
 from colorama import Fore
 from dotenv import load_dotenv
 
-from modules.helpers import get_root
 from modules.timer import Timer
 
 load_dotenv()
@@ -121,3 +121,20 @@ def get_year_and_day():
     day = caller_path.stem
 
     return int(year), int(day)
+
+def get_root() -> Path:
+    return Path(__file__).parent.parent
+
+
+def pp(*args):
+    pprint.pp(*args)
+
+
+def dd(*args):
+    print(*args)
+    exit()
+
+
+def ddd(*args):
+    pprint.pp(*args)
+    exit()

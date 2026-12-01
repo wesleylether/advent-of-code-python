@@ -2,7 +2,7 @@ import heapq
 from collections import namedtuple
 
 from modules.advent_of_code import solve
-from modules.grid import Grid, GridOrientation
+from modules.data_structures.grid import Grid, GridOrientation
 from modules.helpers import dd
 
 

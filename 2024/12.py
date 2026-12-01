@@ -2,7 +2,7 @@ from collections import defaultdict, deque
 
 from modules.advent_of_code import solve
 from modules.enums import Direction
-from modules.grid import Grid, GridOrientation
+from modules.data_structures.grid import Grid, GridOrientation
 
 
 # Start coding here
@@ -27,7 +27,9 @@ def part_one(data):
             if pp in area:
                 continue
 
-            neighbors = grid.neighbors(pp, GridOrientation.Horizontal | GridOrientation.Vertical)
+            neighbors = grid.neighbors(
+                pp, GridOrientation.Horizontal | GridOrientation.Vertical
+            )
             perimeter += 4 - len(neighbors)
 
             for nv, np in neighbors:
@@ -59,7 +61,9 @@ def part_two(data):
             if pp in area:
                 continue
 
-            neighbors = grid.neighbors(pp, GridOrientation.Horizontal | GridOrientation.Vertical)
+            neighbors = grid.neighbors(
+                pp, GridOrientation.Horizontal | GridOrientation.Vertical
+            )
 
             for nv, np in neighbors:
                 if np not in area and nv == garden_plot:

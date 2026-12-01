@@ -1,5 +1,5 @@
 from modules.advent_of_code import solve
-from modules.grid import Grid
+from modules.data_structures.grid import Grid
 
 
 # Start coding here
@@ -158,7 +158,10 @@ def part_two(data):
                     case "[":
                         zx, zy = nx, ny
                         valid = True
-                        if grid[zx + dx, zy + dy] == "#" or grid[(zx + dx) + 1, zy + dy] == "#":
+                        if (
+                            grid[zx + dx, zy + dy] == "#"
+                            or grid[(zx + dx) + 1, zy + dy] == "#"
+                        ):
                             valid = False
                         while grid[zx, zy] in ["[", "]"]:
                             valid = can_push(zx, zy)
@@ -172,7 +175,10 @@ def part_two(data):
                     case "]":
                         zx, zy = nx, ny
                         valid = True
-                        if grid[zx + dx, zy + dy] == "#" or grid[(zx + dx) - 1, zy + dy] == "#":
+                        if (
+                            grid[zx + dx, zy + dy] == "#"
+                            or grid[(zx + dx) - 1, zy + dy] == "#"
+                        ):
                             valid = False
                         if not valid:
                             continue

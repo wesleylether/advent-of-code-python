@@ -3,8 +3,8 @@ from enum import Enum
 from functools import reduce
 from operator import mul
 
+from modules import integer_distribution
 from modules.advent_of_code import solve
-from modules.helpers import generate_number_distributions
 
 
 # Start coding here
@@ -29,7 +29,7 @@ class Properties(Enum):
 def part_one(data):
     count = 0
     ingredients = data
-    for combination in generate_number_distributions(100, len(ingredients)):
+    for combination in integer_distribution(100, len(ingredients)):
         values = {}
         for index, combination_value in enumerate(combination):
             for i, prop in enumerate(ingredients[index]):
@@ -38,7 +38,11 @@ def part_one(data):
                 values[index][i] = prop * combination_value
 
         total = reduce(
-            mul, [max(sum([ingredient[i] for ingredient in values.values()]), 0) for i in range(4)]
+            mul,
+            [
+                max(sum([ingredient[i] for ingredient in values.values()]), 0)
+                for i in range(4)
+            ],
         )
         count = max(count, total)
 
@@ -54,7 +58,7 @@ def part_one(data):
 def part_two(data):
     count = 0
     ingredients = data
-    for combination in generate_number_distributions(100, len(ingredients)):
+    for combination in integer_distribution(100, len(ingredients)):
         values = {}
         for index, combination_value in enumerate(combination):
             for i, prop in enumerate(ingredients[index]):
@@ -62,10 +66,21 @@ def part_two(data):
                     values[index] = {}
                 values[index][i] = prop * combination_value
 
-        if sum([ingredient[Properties.calories.value] for ingredient in values.values()]) == 500:
+        if (
+            sum(
+                [
+                    ingredient[Properties.calories.value]
+                    for ingredient in values.values()
+                ]
+            )
+            == 500
+        ):
             total = reduce(
                 mul,
-                [max(sum([ingredient[i] for ingredient in values.values()]), 0) for i in range(4)],
+                [
+                    max(sum([ingredient[i] for ingredient in values.values()]), 0)
+                    for i in range(4)
+                ],
             )
             count = max(count, total)
 

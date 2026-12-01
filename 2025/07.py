@@ -2,7 +2,7 @@ from collections import deque
 from functools import lru_cache
 
 from modules.advent_of_code import solve
-from modules.grid import Grid
+from modules.data_structures.grid import Grid
 
 ParsedData = Grid
 

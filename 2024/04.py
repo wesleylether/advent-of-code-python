@@ -1,6 +1,6 @@
 from modules.advent_of_code import solve
 from modules.enums import Direction
-from modules.grid import Grid
+from modules.data_structures.grid import Grid
 
 
 # Start coding here

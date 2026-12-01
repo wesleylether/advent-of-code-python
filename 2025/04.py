@@ -1,6 +1,6 @@
 from modules.advent_of_code import solve
-from modules.grid import Grid
-from modules.list import List
+from modules.data_structures.grid import Grid
+from modules.data_structures.list import List
 
 ParsedData = Grid
 

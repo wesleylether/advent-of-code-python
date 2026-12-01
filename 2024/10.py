@@ -1,5 +1,5 @@
 from modules.advent_of_code import solve
-from modules.grid import Grid, GridValueType, GridOrientation
+from modules.data_structures.grid import Grid, GridValueType, GridOrientation
 
 
 # Start coding here

@@ -7,6 +7,8 @@ from statistics import median
 
 from typing import TypeVar, Generic, Iterator
 
+from modules.enums import Rotation, Flip
+
 T = TypeVar("T")
 
 
@@ -18,6 +20,9 @@ class List(Generic[T], UserList[T]):
 
     def filter(self, func) -> "List[T]":
         return List(filter(func, self))
+
+    def sort(self, *args, **kwargs) -> "List[T]":
+        return List(sorted(self, *args, **kwargs))
 
     def iter(self) -> Iterator[T]:
         return iter(self)
@@ -104,6 +109,13 @@ class List(Generic[T], UserList[T]):
             )
         )
 
+    def flip(self, flip: Flip = Flip.Horizontal) -> "List[T]":
+        match flip:
+            case Flip.Horizontal:
+                return List(l[::-1] for l in self)
+            case Flip.Vertical:
+                return List(self[::-1])
+
     def deepcopy(self) -> "List[T]":
         from copy import deepcopy
 
@@ -120,3 +132,27 @@ class List(Generic[T], UserList[T]):
 
     def combinations(self, r: int) -> "List[List[T]]":
         return List([List(i) for i in combinations(self, r)])
+
+    def rotate(self, rotation: Rotation = Rotation.R90) -> "List[T]":
+        def rotate_list(l: List[T]) -> List[T]:
+            n = len(l)
+            m = len(l[0])
+
+            new_height = m
+            new_width = n
+
+            rotated = [[0] * new_width for _ in range(new_height)]
+
+            for r in range(n):
+                for c in range(m):
+                    rotated[c][new_height - 1 - r] = l[r][c]
+
+            return List(rotated)
+
+        match rotation:
+            case Rotation.R90:
+                return rotate_list(self)
+            case Rotation.R180:
+                return rotate_list(rotate_list(self))
+            case Rotation.R270:
+                return rotate_list(rotate_list(rotate_list(self)))

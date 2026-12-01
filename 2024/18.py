@@ -3,7 +3,7 @@ import re
 from collections import namedtuple
 
 from modules.advent_of_code import solve
-from modules.grid import Grid
+from modules.data_structures.grid import Grid
 
 Direction = namedtuple("Direction", ["value"])
 Direction.Up = Direction((0, -1))
@@ -47,7 +47,12 @@ def calculate_path_cost(grid, end):
             continue
         visited.add(pos)
 
-        for next_direction in [Direction.Up, Direction.Left, Direction.Right, Direction.Down]:
+        for next_direction in [
+            Direction.Up,
+            Direction.Left,
+            Direction.Right,
+            Direction.Down,
+        ]:
             if (direction, next_direction) in {
                 (Direction.Up, Direction.Down),
                 (Direction.Down, Direction.Up),
@@ -67,7 +72,13 @@ def calculate_path_cost(grid, end):
                         g_costs[next_pos] = next_g_cost
                         heapq.heappush(
                             priority_queue,
-                            (f_cost, next_g_cost, next_pos, next_direction, visited.copy()),
+                            (
+                                f_cost,
+                                next_g_cost,
+                                next_pos,
+                                next_direction,
+                                visited.copy(),
+                            ),
                         )
             except IndexError:
                 pass

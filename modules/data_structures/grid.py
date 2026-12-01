@@ -123,8 +123,12 @@ class Grid:
                     or (orientations & GridOrientation.Right and dx == 1 and dy == 0)
                     or (orientations & GridOrientation.UpLeft and dx == -1 and dy == -1)
                     or (orientations & GridOrientation.UpRight and dx == 1 and dy == -1)
-                    or (orientations & GridOrientation.DownLeft and dx == -1 and dy == 1)
-                    or (orientations & GridOrientation.DownRight and dx == 1 and dy == 1)
+                    or (
+                        orientations & GridOrientation.DownLeft and dx == -1 and dy == 1
+                    )
+                    or (
+                        orientations & GridOrientation.DownRight and dx == 1 and dy == 1
+                    )
                 ):
                     if 0 <= x + dx < self.width and 0 <= y + dy < self.height:
                         neighbors.add((self.grid[y + dy][x + dx], (x + dx, y + dy)))

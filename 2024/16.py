@@ -3,7 +3,7 @@ from collections import namedtuple
 from functools import lru_cache
 
 from modules.advent_of_code import solve
-from modules.grid import Grid
+from modules.data_structures.grid import Grid
 
 
 # Start coding here
@@ -45,7 +45,12 @@ def part_one(data):
             continue
         visited.add((pos, direction))
 
-        for next_direction in [Direction.Up, Direction.Left, Direction.Right, Direction.Down]:
+        for next_direction in [
+            Direction.Up,
+            Direction.Left,
+            Direction.Right,
+            Direction.Down,
+        ]:
             if (direction, next_direction) in {
                 (Direction.Up, Direction.Down),
                 (Direction.Down, Direction.Up),
@@ -94,7 +99,12 @@ def part_two(data):
         visited[(pos, direction)] = cost
         x, y = pos
 
-        for next_direction in [Direction.Up, Direction.Left, Direction.Right, Direction.Down]:
+        for next_direction in [
+            Direction.Up,
+            Direction.Left,
+            Direction.Right,
+            Direction.Down,
+        ]:
             if (direction, next_direction) in {
                 (Direction.Up, Direction.Down),
                 (Direction.Down, Direction.Up),
