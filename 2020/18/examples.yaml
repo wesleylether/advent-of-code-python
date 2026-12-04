@@ -1,0 +1,11 @@
+part_one:
+    -   data: &data "1 + 2 * 3 + 4 * 5 + 6"
+        answer: 71
+    -   data: &data1 "((2 + 4 * 9) * (6 + 9 * 8 + 6) + 6) + 2 + 4 * 2"
+        answer: 13632
+
+part_two:
+    -   data: *data
+        answer: 231
+    -   data: *data1
+        answer: 23340

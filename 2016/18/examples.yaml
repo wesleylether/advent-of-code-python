@@ -1,0 +1,7 @@
+part_one:
+    -   data: ..^^.
+        answer: 6
+        args: [3]
+    -   data: .^^.^.^^^^
+        answer: 38
+        args: [10]

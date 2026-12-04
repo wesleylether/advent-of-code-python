@@ -1,0 +1,10 @@
+part_one:
+    -   data: &data |
+            .#.
+            ..#
+            ###
+        answer: 112
+
+part_two:
+    -   data: *data
+        answer: 848

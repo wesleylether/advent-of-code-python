@@ -1,0 +1,29 @@
+part_one:
+    -   data: "{}"
+        answer: 1
+    -   data: "{{{}}}"
+        answer: 6
+    -   data: "{{},{}}"
+        answer: 5
+    -   data: "{<a>,<a>,<a>,<a>}"
+        answer: 1
+    -   data: "{{<ab>},{<ab>},{<ab>},{<ab>}}"
+        answer: 9
+    -   data: "{{<!!>},{<!!>},{<!!>},{<!!>}}"
+        answer: 9
+    -   data: "{{<a!>},{<a!>},{<a!>},{<ab>}}"
+        answer: 3
+
+part_two:
+    -   data: "<>"
+        answer: 0
+    -   data: "<random characters>"
+        answer: 17
+    -   data: "<<<<>"
+        answer: 3
+    -   data: "<{!>}>"
+        answer: 2
+    -   data: "<!!!>>"
+        answer: 0
+    -   data: "<{o\"i!a,<{i<a>"
+        answer: 10

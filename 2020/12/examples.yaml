@@ -1,0 +1,12 @@
+part_one:
+    -   data: &data |
+            F10
+            N3
+            F7
+            R90
+            F11
+        answer: 25
+
+part_two:
+    -   data: *data
+        answer: 286

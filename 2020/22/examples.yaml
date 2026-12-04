@@ -1,0 +1,20 @@
+part_one:
+    -   data: &data |
+            Player 1:
+            9
+            2
+            6
+            3
+            1
+
+            Player 2:
+            5
+            8
+            4
+            7
+            10
+        answer: 306
+
+part_two:
+    -   data: *data
+        answer: 291

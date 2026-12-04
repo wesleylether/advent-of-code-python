@@ -1,21 +1,36 @@
 # Advent of Code (Python)
 
-Solutions for Advent of Code, one file per day, all written in the same functional style
+Solutions for Advent of Code, one folder per day, all written in the same functional style
 on top of the tools in `modules/`. Every day of every year must look the same; when you
 add or change a day, follow the `advent-of-code-day` skill in `.claude/skills/`.
 
 ## Layout
 
-- `<year>/<day>.py`: the solution for one day (`2024/07.py`).
-- `input/<year>/<day>.txt`: the puzzle input (downloaded automatically with `SESSION` from `.env`).
-- `input/<year>/<day>.yaml`: the examples from the puzzle text, run as tests before the real input.
+Everything of one day lives in one folder, `<year>/<DD>/` (zero-padded, `2024/07/`):
+
+- `solution_<year>_<DD>.py`: the solution (`2024/07/solution_2024_07.py`), unique so it is easy to
+  find in the editor.
+- `input.txt`: the puzzle input (downloaded automatically with `SESSION` from `.env`, not in git).
+- `examples.yaml`: the examples from the puzzle text, run as tests before the real input.
+
+The loader finds `input.txt` and `examples.yaml` next to the solution that calls `solve`, so a day
+runs straight from the PyCharm run button.
+
 - `modules/`: the shared tools. `from modules import ...` exposes everything.
-- `create_stub.py --year <year> --day <day> [--test]`: creates the day file (and the yaml).
+- `<year>/year_modules/`: tools that belong to one year only (the 2016 assembunny computer, the 2019
+  Intcode computer), with an `__init__.py`. Import them as `from year_modules.intcode import Intcode`:
+  `modules/__init__.py` puts the year folder of the running day on `sys.path`. In PyCharm the year
+  folders are marked as Sources Root so the editor finds them too. Only tools that are used across
+  years (List, Grid, bfs, ...) go in the root `modules/`.
+- `dd`, `ddd` and `pp` (debugging) are added to builtins by `modules/__init__.py`: never import them.
+  `__builtins__.pyi` gives the editor their types.
+- `create_stub.py --year <year> --day <day> [--test]`: creates the day folder with the
+  solution, downloads `input.txt` (and with `--test` adds `examples.yaml`).
 
 ## Running
 
 ```
-python3 2024/07.py
+python3 2024/07/solution_2024_07.py
 ```
 
 `solve(part, parse, *args, **kwargs)` first runs the yaml tests, then the real input. A failing
@@ -36,8 +51,3 @@ test raises an `AssertionError`, so keep the yaml answers correct.
 - Use `@dataclass` for structured data (no pydantic, no plain classes with hand-written `__init__`).
 - No unused imports, no debug calls (`dd`, `pp`) left in finished days, no prints in parts.
 - Format with `black`; sort imports like `ruff --select I` (stdlib, blank line, `modules`).
-
-## Refactoring a day
-
-Record both answers before you change anything and check they are identical afterwards.
-Never change a day's answer without saying so.

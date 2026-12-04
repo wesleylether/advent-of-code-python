@@ -1,0 +1,10 @@
+part_one:
+    -   data: &data |
+            A Y
+            B X
+            C Z
+        answer: 15
+
+part_two:
+    -   data: *data
+        answer: 12

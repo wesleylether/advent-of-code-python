@@ -1,0 +1,7 @@
+part_one:
+    -   data: "10000"
+        answer: "01100"
+        args: [20]
+    -   data: "110010110100"
+        answer: "100"
+        args: [12]

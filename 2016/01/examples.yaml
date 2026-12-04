@@ -1,0 +1,11 @@
+part_one:
+    -   data: R2, L3
+        answer: 5
+    -   data: R2, R2, R2
+        answer: 2
+    -   data: R5, L5, R5, R3
+        answer: 12
+
+part_two:
+    -   data: R8, R4, R4, R8
+        answer: 4

@@ -1,0 +1,9 @@
+part_one:
+    -   data: &data |
+            Time:      7  15   30
+            Distance:  9  40  200
+        answer: 288
+
+part_two:
+    -   data: *data
+        answer: 71503

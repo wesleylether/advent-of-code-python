@@ -1,0 +1,15 @@
+part_one:
+    -   data: &data |
+            broadcaster -> a, b, c
+            %a -> b
+            %b -> c
+            %c -> inv
+            &inv -> a
+        answer: 32000000
+    -   data: &data1 |
+            broadcaster -> a
+            %a -> inv, con
+            &inv -> b
+            %b -> con
+            &con -> output
+        answer: 11687500

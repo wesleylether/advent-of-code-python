@@ -1,14 +1,15 @@
 import argparse
-import os
 from datetime import datetime
+from pathlib import Path
 
-from modules.advent_of_code import get_data
+from modules.advent_of_code import day_folder, get_data
 
 
 def create_stub(year: int, day: int, create_test_yaml=False):
-    create_directories(year)
+    folder = day_folder(year, day)
+    folder.mkdir(parents=True, exist_ok=True)
 
-    puzzle_file = f"{year}/{day:02d}.py"
+    puzzle_file = folder / f"solution_{year}_{day:02d}.py"
 
     if create_file(
         """from modules import List, lines
@@ -43,7 +44,7 @@ solve(part_one, parse)
     get_data(year, day)
 
     if create_test_yaml:
-        test_file = f"input/{year}/{day:02d}.yaml"
+        test_file = folder / "examples.yaml"
 
         if create_file(
             """part_one:
@@ -65,26 +66,15 @@ part_two:
 """,
             test_file,
         ):
-            print(f"Test yaml file {puzzle_file} created successfully.")
+            print(f"Test yaml file {test_file} created successfully.")
 
 
-def create_directories(year):
-    directory = f"{year}"
-    if not os.path.exists(directory):
-        os.makedirs(directory)
-
-    test_directory = f"input/{year}"
-    if not os.path.exists(test_directory):
-        os.makedirs(test_directory)
-
-
-def create_file(content, filename) -> bool:
-    if os.path.exists(filename):
+def create_file(content, filename: Path) -> bool:
+    if filename.exists():
         print(f"File {filename} already exists.")
         return False
 
-    with open(filename, "w") as file:
-        file.write(content)
+    filename.write_text(content)
 
     return True
 

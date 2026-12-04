@@ -1,0 +1,7 @@
+part_one:
+    -   data: &data flqrgnkx
+        answer: 8108
+
+part_two:
+    -   data: *data
+        answer: 1242

@@ -1,0 +1,9 @@
+part_one:
+    -   data: &data |
+            Generator A starts with 65
+            Generator B starts with 8921
+        answer: 588
+
+part_two:
+    -   data: *data
+        answer: 309

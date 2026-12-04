@@ -1,0 +1,11 @@
+part_one:
+    -   data: &data |
+            ULL
+            RRDDD
+            LURDL
+            UUUUD
+        answer: "1985"
+
+part_two:
+    -   data: *data
+        answer: 5DB3

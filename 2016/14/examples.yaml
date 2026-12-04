@@ -1,0 +1,7 @@
+part_one:
+    -   data: &data abc
+        answer: 22728
+
+part_two:
+    -   data: *data
+        answer: 22551

@@ -1,0 +1,9 @@
+part_one:
+    -   data: &data "HASH"
+        answer: 52
+    -   data: &data1 "rn=1,cm-,qp=3,cm=2,qp-,pc=4,ot=9,ab=5,pc-,pc=6,ot=7"
+        answer: 1320
+
+part_two:
+    -   data: *data1
+        answer: 145

@@ -1,0 +1,14 @@
+part_one:
+    -   data: &data |
+            1
+            2
+            -3
+            3
+            -2
+            0
+            4
+        answer: 3
+
+part_two:
+    -   data: *data
+        answer: 1623178306

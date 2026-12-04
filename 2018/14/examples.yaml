@@ -1,0 +1,11 @@
+part_one:
+    -   data: "9"
+        answer: "5158916779"
+    -   data: "2018"
+        answer: "5941429882"
+
+part_two:
+    -   data: "51589"
+        answer: 9
+    -   data: "59414"
+        answer: 2018

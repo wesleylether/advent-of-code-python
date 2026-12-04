@@ -1,0 +1,23 @@
+part_one:
+    -   data: &data |
+            eedadn
+            drvtee
+            eandsr
+            raavrd
+            atevrs
+            tsrnev
+            sdttsa
+            rasrtv
+            nssdts
+            ntnada
+            svetve
+            tesnvt
+            vntsnd
+            vrdear
+            dvrsen
+            enarar
+        answer: easter
+
+part_two:
+    -   data: *data
+        answer: advent

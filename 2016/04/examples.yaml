@@ -1,0 +1,12 @@
+part_one:
+    -   data: |
+            aaaaa-bbb-z-y-x-123[abxyz]
+            a-b-c-d-e-f-g-h-987[abcde]
+            not-a-real-room-404[oarel]
+            totally-real-room-200[decoy]
+        answer: 1514
+
+part_two:
+    -   data: qzmt-zixmtkozy-ivhz-343[zimth]
+        answer: 343
+        args: [very encrypted name]

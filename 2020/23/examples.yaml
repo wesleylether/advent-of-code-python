@@ -1,0 +1,3 @@
+part_one:
+    -   data: &data "389125467"
+        answer: "67384529"

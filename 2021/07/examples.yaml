@@ -1,0 +1,7 @@
+part_one:
+    -   data: &data "16,1,2,0,4,2,7,1,2,14"
+        answer: 37
+
+part_two:
+    -   data: *data
+        answer: 168

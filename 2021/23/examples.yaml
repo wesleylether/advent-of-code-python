@@ -1,0 +1,12 @@
+part_one:
+    -   data: &data |
+            #############
+            #...........#
+            ###B#C#B#D###
+              #A#D#C#A#
+              #########
+        answer: 12521
+
+part_two:
+    -   data: *data
+        answer: 44169

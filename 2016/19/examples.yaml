@@ -1,0 +1,7 @@
+part_one:
+    -   data: "5"
+        answer: 3
+
+part_two:
+    -   data: "5"
+        answer: 2

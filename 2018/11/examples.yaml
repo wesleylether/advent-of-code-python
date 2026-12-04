@@ -1,0 +1,5 @@
+part_one:
+    -   data: "18"
+        answer: "33,45"
+    -   data: "42"
+        answer: "21,61"

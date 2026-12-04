@@ -1,0 +1,11 @@
+part_one:
+    -   data: &data |
+            ..#
+            #..
+            ...
+        answer: 5587
+
+part_two:
+    -   data: *data
+        answer: 26
+        args: [100]

@@ -1,0 +1,13 @@
+part_one:
+    -   data: &data |
+            1721
+            979
+            366
+            299
+            675
+            1456
+        answer: 514579
+
+part_two:
+    -   data: *data
+        answer: 241861950

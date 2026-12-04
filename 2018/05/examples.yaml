@@ -1,0 +1,7 @@
+part_one:
+    -   data: &data dabAcCaCBAcCcaDA
+        answer: 10
+
+part_two:
+    -   data: *data
+        answer: 4

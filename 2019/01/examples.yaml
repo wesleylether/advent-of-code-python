@@ -1,0 +1,11 @@
+part_one:
+    -   data: "1969"
+        answer: 654
+    -   data: "100756"
+        answer: 33583
+
+part_two:
+    -   data: "1969"
+        answer: 966
+    -   data: "100756"
+        answer: 50346

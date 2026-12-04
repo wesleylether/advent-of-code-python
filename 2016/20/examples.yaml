@@ -1,0 +1,11 @@
+part_one:
+    -   data: &data |
+            5-8
+            0-2
+            4-7
+        answer: 3
+
+part_two:
+    -   data: *data
+        answer: 2
+        args: [9]

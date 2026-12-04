@@ -49,3 +49,15 @@ def distance(point1: tuple[int, ...], point2: tuple[int, ...]) -> float:
 def manhattan(point1: tuple[int, ...], point2: tuple[int, ...]) -> int:
     """Manhattan (taxicab) distance between two points."""
     return sum(abs(c1 - c2) for c1, c2 in zip(point1, point2))
+
+
+def merge_ranges(ranges: Iterable[tuple[int, int]]) -> List[tuple[int, int]]:
+    """Merge inclusive `(start, end)` ranges that overlap or touch, sorted by start."""
+    merged: List[tuple[int, int]] = List()
+    for start, end in sorted(ranges):
+        if merged and start <= merged[-1][1] + 1:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+
+    return merged

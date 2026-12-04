@@ -1,0 +1,22 @@
+part_one:
+    -   data: &data |
+            abc
+
+            a
+            b
+            c
+
+            ab
+            ac
+
+            a
+            a
+            a
+            a
+
+            b
+        answer: 11
+
+part_two:
+    -   data: *data
+        answer: 6

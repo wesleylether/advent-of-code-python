@@ -18,17 +18,14 @@ Then create a python file with the sub creator:
 python3 create_stub.py --year <year> --day <day> [--test]
 ```
 
-This wil create stubs for you in the following folders
+This creates one folder for the day with everything in it:
 
 ```
-your python puzzle code:
 <year>
--- <day>.py
-
-your example input
-input
--- <year>
----- <day>.yaml
+-- <DD>
+---- solution_<year>_<DD>.py   your puzzle code (run it with the PyCharm run button)
+---- input.txt                 your puzzle input (downloaded automatically, not in git)
+---- examples.yaml             the examples from the puzzle text (with --test)
 ```
 
 The test files only require the data and answer, but can have args or kwargs. If you do add them make sure to add them to the puzzle file as well. Args and kwargs are passed to the part functions only; `parse` always receives just the raw input.
@@ -72,4 +69,4 @@ solve(part_one, parse, 5, key="value")
 See `CLAUDE.md` for the code style and the tools in `modules/`.
 
 
-The python file should print the results and download the input file for you
+The solution prints the results and downloads the input file for you when it is missing.

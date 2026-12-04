@@ -1,0 +1,7 @@
+part_one:
+    -   data: &data "target area: x=20..30, y=-10..-5"
+        answer: 45
+
+part_two:
+    -   data: *data
+        answer: 112

@@ -1,0 +1,19 @@
+part_one:
+    -   data: obbvb
+        answer: 16
+    -   data: roygbv
+        answer: 11
+    -   data: vbgyor
+        answer: 30
+    -   data: vvvvvv
+        answer: 35
+
+part_two:
+    -   data: rybryb
+        answer: 32
+    -   data: vrvbvg
+        answer: 33
+    -   data: groovyyoyo
+        answer: 55
+    -   data: roygbvroygbvroygbv
+        answer: 103

@@ -1,0 +1,3 @@
+[lint.isort]
+# year_modules/ is the folder with the tools of one year, next to its days.
+known-first-party = ["modules", "year_modules"]

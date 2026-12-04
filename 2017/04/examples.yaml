@@ -1,0 +1,15 @@
+part_one:
+    -   data: |
+            aa bb cc dd ee
+            aa bb cc dd aa
+            aa bb cc dd aaa
+        answer: 2
+
+part_two:
+    -   data: |
+            abcde fghij
+            abcde xyz ecdab
+            a ab abc abd abf abj
+            iiii oiii ooii oooi oooo
+            oiii ioii iioi iiio
+        answer: 3

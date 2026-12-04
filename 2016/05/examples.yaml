@@ -1,0 +1,7 @@
+part_one:
+    -   data: &data abc
+        answer: 18f47a30
+
+part_two:
+    -   data: *data
+        answer: 05ace8e3

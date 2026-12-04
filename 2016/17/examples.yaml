@@ -1,0 +1,15 @@
+part_one:
+    -   data: ihgpwlah
+        answer: DDRRRD
+    -   data: kglvqrro
+        answer: DDUDRLRRUDRD
+    -   data: ulqzkmiv
+        answer: DRURDRUDDLLDLUURRDULRLDUUDDDRR
+
+part_two:
+    -   data: ihgpwlah
+        answer: 370
+    -   data: kglvqrro
+        answer: 492
+    -   data: ulqzkmiv
+        answer: 830

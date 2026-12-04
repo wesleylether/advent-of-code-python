@@ -1,7 +1,9 @@
 from copy import deepcopy
 from enum import Enum, Flag, auto
+from functools import cache
 
 from modules.data_structures.list import List
+from modules.search import bfs
 
 
 class GridValueType(Enum):
@@ -34,6 +36,30 @@ class GridOrientation(Flag):
     All = Horizontal | Vertical | Diagonal
 
 
+@cache
+def _offsets(orientations: GridOrientation) -> tuple[tuple[int, int], ...]:
+    """The (dx, dy) steps that `orientations` allows."""
+    return tuple(
+        (dx, dy)
+        for dy in range(-1, 2)
+        for dx in range(-1, 2)
+        if (dx or dy)
+        and (
+            (orientations & GridOrientation.Horizontal and dy == 0)
+            or (orientations & GridOrientation.Vertical and dx == 0)
+            or (orientations & GridOrientation.Diagonal and dx != 0 and dy != 0)
+            or (orientations & GridOrientation.Up and (dx, dy) == (0, -1))
+            or (orientations & GridOrientation.Down and (dx, dy) == (0, 1))
+            or (orientations & GridOrientation.Left and (dx, dy) == (-1, 0))
+            or (orientations & GridOrientation.Right and (dx, dy) == (1, 0))
+            or (orientations & GridOrientation.UpLeft and (dx, dy) == (-1, -1))
+            or (orientations & GridOrientation.UpRight and (dx, dy) == (1, -1))
+            or (orientations & GridOrientation.DownLeft and (dx, dy) == (-1, 1))
+            or (orientations & GridOrientation.DownRight and (dx, dy) == (1, 1))
+        )
+    )
+
+
 class Grid:
     def __init__(self, width, height, default=None, overlap=False):
         self.width = width
@@ -49,6 +75,15 @@ class Grid:
         width = max(len(line) for line in lines)
         grid = cls(width, height)
         grid.init_with_string(string, grid_type)
+        return grid
+
+    @classmethod
+    def from_points(cls, points, value="#", default=" "):
+        """Grid that just fits `points`, marked with `value` (for drawn answers)."""
+        xs, ys = [x for x, _ in points], [y for _, y in points]
+        grid = cls(max(xs) - min(xs) + 1, max(ys) - min(ys) + 1, default)
+        for x, y in points:
+            grid[x - min(xs), y - min(ys)] = value
         return grid
 
     def init_with_string(self, string, grid_type: GridValueType):
@@ -118,33 +153,11 @@ class Grid:
         orientations: GridOrientation = GridOrientation.All,
     ):
         x, y = position
-        neighbors = set()
-        for dy in range(-1, 2):
-            for dx in range(-1, 2):
-                if dx == 0 and dy == 0:
-                    continue
-
-                if (
-                    (orientations & GridOrientation.Horizontal and dy == 0 and dx != 0)
-                    or (orientations & GridOrientation.Vertical and dx == 0 and dy != 0)
-                    or (orientations & GridOrientation.Diagonal and dx != 0 and dy != 0)
-                    or (orientations & GridOrientation.Up and dy == -1 and dx == 0)
-                    or (orientations & GridOrientation.Down and dy == 1 and dx == 0)
-                    or (orientations & GridOrientation.Left and dx == -1 and dy == 0)
-                    or (orientations & GridOrientation.Right and dx == 1 and dy == 0)
-                    or (orientations & GridOrientation.UpLeft and dx == -1 and dy == -1)
-                    or (orientations & GridOrientation.UpRight and dx == 1 and dy == -1)
-                    or (
-                        orientations & GridOrientation.DownLeft and dx == -1 and dy == 1
-                    )
-                    or (
-                        orientations & GridOrientation.DownRight and dx == 1 and dy == 1
-                    )
-                ):
-                    if 0 <= x + dx < self.width and 0 <= y + dy < self.height:
-                        neighbors.add((self.grid[y + dy][x + dx], (x + dx, y + dy)))
-
-        return neighbors
+        return {
+            (self.grid[y + dy][x + dx], (x + dx, y + dy))
+            for dx, dy in _offsets(orientations)
+            if 0 <= x + dx < self.width and 0 <= y + dy < self.height
+        }
 
     def adjacent(
         self,
@@ -152,6 +165,32 @@ class Grid:
         orientations: GridOrientation = GridOrientation.All,
     ):
         return [item[0] for item in self.neighbors(position, orientations)]
+
+    def regions(
+        self, key=None, orientations: GridOrientation = GridOrientation.Orthogonal
+    ) -> List[set[tuple[int, int]]]:
+        """Connected groups of positions whose values (or `key(value)`) are equal."""
+        key = key or (lambda value: value)
+        seen: set[tuple[int, int]] = set()
+        regions = List()
+        for position in self.positions():
+            if position in seen:
+                continue
+
+            group = key(self[position])
+            region = {
+                pos
+                for pos, _ in bfs(
+                    position,
+                    lambda p: [
+                        n for v, n in self.neighbors(p, orientations) if key(v) == group
+                    ],
+                )
+            }
+            seen |= region
+            regions.append(region)
+
+        return regions
 
     def rows(self) -> List[List]:
         return List(self.grid).map(List)

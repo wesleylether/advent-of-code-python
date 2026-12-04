@@ -1,0 +1,29 @@
+part_one:
+    -   data: &data |
+            ...........
+            .....###.#.
+            .###.##..#.
+            ..#.#...#..
+            ....#.#....
+            .##..S####.
+            .##..#...#.
+            .......##..
+            .##.#.####.
+            .##..##.##.
+            ...........
+        answer: 16
+        args: [6]
+
+part_two:
+    -   data: *data
+        answer: 16
+        args: [6]
+    -   data: *data
+        answer: 50
+        args: [10]
+    -   data: *data
+        answer: 1594
+        args: [50]
+    -   data: *data
+        answer: 6536
+        args: [100]

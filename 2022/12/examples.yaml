@@ -1,0 +1,12 @@
+part_one:
+    -   data: &data |
+            Sabqponm
+            abcryxxl
+            accszExk
+            acctuvwj
+            abdefghi
+        answer: 31
+
+part_two:
+    -   data: *data
+        answer: 29

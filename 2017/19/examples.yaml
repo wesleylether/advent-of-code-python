@@ -1,0 +1,7 @@
+part_one:
+    -   data: &data "     |          \n     |  +--+    \n     A  |  C    \n F---|----E|--+ \n     |  |  |  D \n     +B-+  +--+ \n"
+        answer: ABCDEF
+
+part_two:
+    -   data: *data
+        answer: 38

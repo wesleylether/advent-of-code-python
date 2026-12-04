@@ -25,3 +25,14 @@ def ints(text: str, signed: bool = True) -> List[int]:
 def digits(text: str) -> List[int]:
     """All single digits in a string: "1a23" -> [1, 2, 3]."""
     return List(text).filter(str.isdigit).map(int)
+
+
+def restore_first_line(data: str) -> str:
+    """Put back the leading spaces of the first line that stripping the input removed.
+
+    For inputs that are a drawing with lines of equal width: the first line is
+    right-aligned to the widest line again.
+    """
+    first, *rest = data.split("\n")
+    width = max(len(line) for line in data.split("\n"))
+    return "\n".join([first.rjust(width), *rest])

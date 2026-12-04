@@ -1,0 +1,9 @@
+part_one:
+    -   data: &data |
+            Player 1 starting position: 4
+            Player 2 starting position: 8
+        answer: 739785
+
+part_two:
+    -   data: *data
+        answer: 444356092776315

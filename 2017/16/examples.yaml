@@ -1,0 +1,9 @@
+part_one:
+    -   data: &data "s1,x3/4,pe/b"
+        answer: baedc
+        args: [abcde]
+
+part_two:
+    -   data: *data
+        answer: ceadb
+        args: [abcde, 2]

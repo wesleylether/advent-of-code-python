@@ -1,0 +1,9 @@
+part_one:
+    -   data: &data |
+            depth: 510
+            target: 10,10
+        answer: 114
+
+part_two:
+    -   data: *data
+        answer: 45

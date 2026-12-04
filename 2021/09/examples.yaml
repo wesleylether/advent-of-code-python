@@ -1,0 +1,12 @@
+part_one:
+    -   data: &data |
+            2199943210
+            3987894921
+            9856789892
+            8767896789
+            9899965678
+        answer: 15
+
+part_two:
+    -   data: *data
+        answer: 1134

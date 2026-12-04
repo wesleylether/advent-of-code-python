@@ -1,0 +1,14 @@
+part_one:
+    -   data: &data |
+            ....#..
+            ..###.#
+            #...#.#
+            .#...##
+            #.###..
+            ##.#.##
+            .#..#..
+        answer: 110
+
+part_two:
+    -   data: *data
+        answer: 20

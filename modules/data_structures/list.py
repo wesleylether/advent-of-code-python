@@ -13,11 +13,12 @@ from itertools import (
 )
 from math import prod
 from statistics import median
-from typing import Generic, Iterator, TypeVar
+from typing import Callable, Generic, Iterator, TypeVar
 
 from modules.enums import Flip, Rotation
 
 T = TypeVar("T")
+U = TypeVar("U")
 
 
 class List(Generic[T], UserList[T]):
@@ -41,14 +42,14 @@ class List(Generic[T], UserList[T]):
     def star_filter(self, func) -> "List[T]":
         return List(item for item in self if func(*item))
 
-    def map(self, func) -> "List[T]":
+    def map(self, func: Callable[[T], U]) -> "List[U]":
         return List(map(func, self))
 
-    def enumerate_map(self, func) -> "List[T]":
+    def enumerate_map(self, func: Callable[[int, T], U]) -> "List[U]":
         """Map `func(index, item)` over the list."""
         return List(starmap(func, enumerate(self)))
 
-    def star_map(self, func) -> "List[T]":
+    def star_map(self, func: Callable[..., U]) -> "List[U]":
         return List(starmap(func, self))
 
     def map_each(self, func) -> "List[List[T]]":
@@ -70,6 +71,11 @@ class List(Generic[T], UserList[T]):
     def find(self, func, default=None) -> T:
         """First item for which `func(item)` is truthy, else `default`."""
         return next(filter(func, self), default)
+
+    def first_repeat(self, default=None) -> T:
+        """First item that already appeared earlier in the list, else `default`."""
+        seen = set()
+        return next((item for item in self if item in seen or seen.add(item)), default)
 
     def first(self, default=None) -> T:
         return self[0] if self else default
@@ -104,6 +110,31 @@ class List(Generic[T], UserList[T]):
     def diffs(self) -> "List[T]":
         """Consecutive differences: [a, b, c] -> [b - a, c - b]."""
         return self.pairs().star_map(lambda a, b: b - a)
+
+    def cyclic_distance(self, a: T, b: T, full_lap: bool = True) -> int:
+        """Steps forward from `a` to `b` when the list repeats endlessly.
+
+        `a == b` is a full lap (`len`), or 0 with `full_lap=False`.
+        """
+        distance = (self.index(b) - self.index(a)) % len(self)
+        return distance or (len(self) if full_lap else 0)
+
+    def cyclic_steps(self, targets, start=None, full_lap: bool = True) -> "List[int]":
+        """Cyclic distance per step from `start` (default: first item) via `targets`."""
+        path = List([self.first() if start is None else start, *targets])
+        return path.pairs().star_map(lambda a, b: self.cyclic_distance(a, b, full_lap))
+
+    def cyclic_greedy_order(self, targets, start=None) -> "List[T]":
+        """Order `targets` so every step from `start` (default: first item) is the
+        longest cyclic distance left; this maximises `cyclic_steps(...).sum()`."""
+        remaining = List(targets).counts()
+        position = self.first() if start is None else start
+        order = List()
+        while +remaining:
+            position = max(+remaining, key=lambda c: self.cyclic_distance(position, c))
+            remaining[position] -= 1
+            order.append(position)
+        return order
 
     def cartesian(self, *others, repeat: int = 1) -> "List[tuple]":
         """Cartesian product (itertools.product) of this list with others."""
@@ -230,6 +261,11 @@ class List(Generic[T], UserList[T]):
 
     def combinations(self, r: int) -> "List[List[T]]":
         return List([List(i) for i in combinations(self, r)])
+
+    def orientations(self) -> "List[List]":
+        """All eight rotations and mirror images of a 2D list (a list of rows)."""
+        rotations = List([self, *(self.rotate(rotation) for rotation in Rotation)])
+        return rotations + rotations.map(lambda rows: List(rows).flip())
 
     def rotate(self, rotation: Rotation = Rotation.R90) -> "List[T]":
         def rotate_list(l: List[T]) -> List[T]:

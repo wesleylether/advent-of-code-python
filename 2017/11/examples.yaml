@@ -1,0 +1,9 @@
+part_one:
+    -   data: "ne,ne,ne"
+        answer: 3
+    -   data: "ne,ne,sw,sw"
+        answer: 0
+    -   data: "ne,ne,s,s"
+        answer: 2
+    -   data: "se,sw,se,sw,sw"
+        answer: 3

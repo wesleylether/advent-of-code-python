@@ -15,9 +15,10 @@ load_dotenv()
 timer = Timer()
 
 
-def test(year, day, func, parse_func=None):
+def test(folder: Path, func, parse_func=None):
+    year, day = get_year_and_day(folder)
     part_name = func.__name__
-    tests = get_test_data(year, day, part_name)
+    tests = get_test_data(folder, part_name)
 
     for test in tests:
         args = test.get("args", [])
@@ -47,10 +48,11 @@ def solve(func, parse_func=None, *args, **kwargs):
     `parse_func(data)` only receives the raw input; extra `args`/`kwargs` are
     passed to the part function: `func(parse_func(data), *args, **kwargs)`.
     """
-    year, day = get_year_and_day()
+    folder = get_day_folder()
+    year, day = get_year_and_day(folder)
     data = get_data(year, day)
 
-    test(year, day, func, parse_func)
+    test(folder, func, parse_func)
 
     timer.start_timer()
     if parse_func is None:
@@ -79,7 +81,8 @@ def print_data(data):
 
 
 def get_data(year: int, day: int) -> str | None:
-    input_file = get_root() / "input" / str(year) / f"{day:02d}.txt"
+    """Read `<year>/<DD>/input.txt`, downloading it with SESSION from .env when missing."""
+    input_file = day_folder(year, day) / "input.txt"
     if not input_file.exists():
         print(f"Inputbestand {input_file} bestaat niet. Downloaden...")
 
@@ -102,8 +105,9 @@ def get_data(year: int, day: int) -> str | None:
         return f.read()
 
 
-def get_test_data(year, day, part):
-    file = get_root() / "input" / str(year) / f"{day:02d}.yaml"
+def get_test_data(folder: Path, part):
+    """The examples of `part` from `examples.yaml` next to the solution."""
+    file = folder / "examples.yaml"
 
     if not file.exists():
         return []
@@ -117,15 +121,20 @@ def get_test_data(year, day, part):
         return data[part]
 
 
-def get_year_and_day():
+def get_day_folder() -> Path:
+    """The folder of the solution file that called `solve`: `<year>/<DD>/`."""
     caller_frame = inspect.stack()[2]
-    caller_file = caller_frame.filename
-    caller_path = Path(caller_file).resolve()
+    return Path(caller_frame.filename).resolve().parent
 
-    year = caller_path.parent.name
-    day = caller_path.stem
 
-    return int(year), int(day)
+def get_year_and_day(folder: Path) -> tuple[int, int]:
+    """Year and day from a day folder: `2017/01/` gives `(2017, 1)`."""
+    return int(folder.parent.name), int(folder.name)
+
+
+def day_folder(year: int, day: int) -> Path:
+    """The folder that holds everything of one day: `<root>/<year>/<DD>/`."""
+    return get_root() / str(year) / f"{day:02d}"
 
 
 def get_root() -> Path:

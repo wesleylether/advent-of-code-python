@@ -1,0 +1,13 @@
+part_one:
+    -   data: "1"
+        answer: 0
+    -   data: "12"
+        answer: 3
+    -   data: "23"
+        answer: 2
+    -   data: "1024"
+        answer: 31
+
+part_two:
+    -   data: "100"
+        answer: 122

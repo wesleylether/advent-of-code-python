@@ -1,0 +1,9 @@
+part_one:
+    -   data: &data |
+            939
+            7,13,x,x,59,x,31,19
+        answer: 295
+
+part_two:
+    -   data: *data
+        answer: 1068781
