@@ -1,0 +1,9 @@
+part_one:
+  - data: "[9] [*9] [/2] [1->9] [oct] [bksp]"
+    answer: 4268
+
+part_two:
+  - data: "[9] [*9] [/2] [1->9] [oct] [bksp]"
+    answer: 35332647
+
+
