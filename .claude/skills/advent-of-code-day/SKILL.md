@@ -118,7 +118,9 @@ diagonals; `.move(pos, steps=1)`, `.turn_right()`, `.turn_left()`, `.opposite()`
 `Direction.orthogonal()`, `Direction.from_arrow("^")`. Also `Flip`, `Rotation`, `Navigation`.
 
 **Math** (`modules/math/math.py`): `distance` (Euclidean), `manhattan`, `combine(array, k)`,
-`integer_distribution(total, parts)`, `merge_ranges(ranges)` (inclusive `(start, end)` tuples).
+`integer_distribution(total, parts)`, `merge_ranges(ranges)` (inclusive `(start, end)` tuples),
+`solve_linear(equations)` (sparse linear system, `({var: coef}, (const, ...))` per equation; returns the
+variables it pins down as `Fraction`s: positions defined relative to each other).
 
 **Search** (`modules/search.py`): `bfs(start, neighbors)` yields `(state, distance)` lazily (use `takewhile` / `next` to
 stop early), `shortest_distance(start, neighbors, is_goal)`,

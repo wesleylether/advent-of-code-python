@@ -4,6 +4,14 @@ from modules.math.math import (
     integer_distribution,
     manhattan,
     merge_ranges,
+    solve_linear,
 )
 
-__all__ = ["combine", "distance", "integer_distribution", "manhattan", "merge_ranges"]
+__all__ = [
+    "combine",
+    "distance",
+    "integer_distribution",
+    "manhattan",
+    "merge_ranges",
+    "solve_linear",
+]
