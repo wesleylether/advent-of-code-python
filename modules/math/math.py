@@ -1,3 +1,4 @@
+from fractions import Fraction
 from math import sqrt
 from typing import Iterable, TypeVar
 
@@ -61,3 +62,47 @@ def merge_ranges(ranges: Iterable[tuple[int, int]]) -> List[tuple[int, int]]:
             merged.append((start, end))
 
     return merged
+
+
+def solve_linear(
+    equations: Iterable[tuple[dict, tuple]],
+) -> dict:
+    """Solve a sparse system of linear equations and return every variable it pins down.
+
+    Each equation is `({variable: coefficient, ...}, constant)`, where the constant is a
+    tuple so several right-hand sides share one elimination (x and y of a position):
+    `({"A": 2, "B": -1, "C": -1}, (0, 0))` says A lies halfway between B and C.
+    Variables that stay free (the system can be underdetermined) are left out.
+    Values are `Fraction`s.
+    """
+    rows: dict = {}  # pivot variable -> (coefficients, constant), kept in reduced form
+
+    def subtract(row, other, factor):
+        coefficients = dict(row[0])
+        for variable, value in other[0].items():
+            coefficients[variable] = coefficients.get(variable, 0) - factor * value
+            if coefficients[variable] == 0:
+                del coefficients[variable]
+        constant = tuple(a - factor * b for a, b in zip(row[1], other[1]))
+        return coefficients, constant
+
+    for coefficients, constant in equations:
+        row = (
+            {v: Fraction(c) for v, c in coefficients.items() if c},
+            tuple(map(Fraction, constant)),
+        )
+        for pivot in [v for v in row[0] if v in rows]:
+            row = subtract(row, rows[pivot], row[0][pivot])
+        if not row[0]:
+            continue
+        pivot, scale = next(iter(row[0].items()))
+        row = (
+            {v: c / scale for v, c in row[0].items()},
+            tuple(c / scale for c in row[1]),
+        )
+        for other, other_row in rows.items():
+            if pivot in other_row[0]:
+                rows[other] = subtract(other_row, row, other_row[0][pivot])
+        rows[pivot] = row
+
+    return {v: constant for v, (cs, constant) in rows.items() if len(cs) == 1}
