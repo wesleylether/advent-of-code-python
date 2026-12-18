@@ -118,11 +118,13 @@ diagonals; `.move(pos, steps=1)`, `.turn_right()`, `.turn_left()`, `.opposite()`
 `Direction.orthogonal()`, `Direction.from_arrow("^")`. Also `Flip`, `Rotation`, `Navigation`.
 
 **Math** (`modules/math/math.py`): `distance` (Euclidean), `manhattan`, `combine(array, k)`,
-`integer_distribution(total, parts)`, `merge_ranges(ranges)` (inclusive `(start, end)` tuples).
+`integer_distribution(total, parts)`, `merge_ranges(ranges)` (inclusive `(start, end)` tuples),
+`min_cost_assignment(costs)` (cheapest way to give every row its own column, Hungarian algorithm).
 
 **Search** (`modules/search.py`): `bfs(start, neighbors)` yields `(state, distance)` lazily (use `takewhile` / `next` to
 stop early), `shortest_distance(start, neighbors, is_goal)`,
 `dijkstra(start, neighbors, is_goal)` (`neighbors(state)` gives `(next, cost)`, returns the lowest cost),
+`dijkstra_distances(start, neighbors)` (dict of the lowest cost to every reachable state),
 `find_cycle(start, step)` → `(offset, length, states)`, `nth_state(start, step, n)` (the state after
 `n` steps, skipping ahead once the states repeat: for "after a billion steps" puzzles).
 

@@ -4,6 +4,7 @@ from modules.math.math import (
     integer_distribution,
     manhattan,
     merge_ranges,
+    min_cost_assignment,
     solve_linear,
 )
 
@@ -13,5 +14,6 @@ __all__ = [
     "integer_distribution",
     "manhattan",
     "merge_ranges",
+    "min_cost_assignment",
     "solve_linear",
 ]
