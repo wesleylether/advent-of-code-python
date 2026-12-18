@@ -12,6 +12,7 @@ from modules.math import *  # noqa: F403
 from modules.math import __all__ as _math
 from modules.parsing import blocks, digits, ints, lines, restore_first_line
 from modules.search import (
+    a_star,
     bfs,
     dijkstra,
     dijkstra_distances,
@@ -27,6 +28,7 @@ __all__ = [
     "Flip",
     "Navigation",
     "Rotation",
+    "a_star",
     "bfs",
     "blocks",
     "digits",

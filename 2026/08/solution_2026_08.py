@@ -41,14 +41,24 @@ def letter(seed: str, index: int) -> str:
     return seed[index]
 
 
-def part_one(data: ParsedData):
+def password(data: ParsedData, shift: int = 0) -> str:
+    start = data.start + shift - 1
     return (
-        List(range(data.start - 1, data.start - 1 + data.length))
+        List(range(start, start + data.length))
         .map(lambda index: letter(data.seed, index))
         .join("")
     )
 
 
+def part_one(data: ParsedData):
+    return password(data)
+
+
+def part_two(data: ParsedData):
+    return password(data, 100_000_000_000_000)
+
+
 # Answers
 # ==========================================================================
 solve(part_one, parse)
+solve(part_two, parse)

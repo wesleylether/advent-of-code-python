@@ -26,3 +26,7 @@ part_one:
       #.#....S#.....#S#...#..S#
       #########################
     answer: 48384
+
+part_two:
+  - data: *data
+    answer: 11424

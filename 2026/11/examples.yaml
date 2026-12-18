@@ -13,3 +13,7 @@ part_one:
       acc = 4769 - acc if acc < 2385
       acc = acc + -359
     answer: 3545
+
+part_two:
+  - data: *data
+    answer: 40

@@ -125,6 +125,7 @@ diagonals; `.move(pos, steps=1)`, `.turn_right()`, `.turn_left()`, `.opposite()`
 stop early), `shortest_distance(start, neighbors, is_goal)`,
 `dijkstra(start, neighbors, is_goal)` (`neighbors(state)` gives `(next, cost)`, returns the lowest cost),
 `dijkstra_distances(start, neighbors)` (dict of the lowest cost to every reachable state),
+`a_star(start, neighbors, is_goal, heuristic)` (Dijkstra guided by a lower bound on the cost left),
 `find_cycle(start, step)` → `(offset, length, states)`, `nth_state(start, step, n)` (the state after
 `n` steps, skipping ahead once the states repeat: for "after a billion steps" puzzles).
 
