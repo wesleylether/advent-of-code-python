@@ -85,3 +85,49 @@ def dijkstra(
                 heappush(queue, (cost + step, next(tie), neighbor))
 
     return None
+
+
+def dijkstra_distances(
+    start: T, neighbors: Callable[[T], Iterable[tuple[T, int]]]
+) -> dict[T, int]:
+    """Lowest total cost from `start` to every reachable state (`start` itself is 0).
+
+    `neighbors(state)` gives `(next_state, cost)` pairs.
+    """
+    queue, best, tie = [(0, 0, start)], {start: 0}, count(1)
+    while queue:
+        cost, _, state = heappop(queue)
+        if cost > best[state]:
+            continue
+        for neighbor, step in neighbors(state):
+            if cost + step < best.get(neighbor, cost + step + 1):
+                best[neighbor] = cost + step
+                heappush(queue, (cost + step, next(tie), neighbor))
+
+    return best
+
+
+def a_star(
+    start: T,
+    neighbors: Callable[[T], Iterable[tuple[T, int]]],
+    is_goal: Callable[[T], bool],
+    heuristic: Callable[[T], int],
+) -> int | None:
+    """Like `dijkstra`, guided by `heuristic(state)`: a lower bound on the cost left.
+
+    For huge state spaces (several robots moving at once) where Dijkstra explores too much.
+    """
+    queue, best, tie = [(heuristic(start), 0, 0, start)], {start: 0}, count(1)
+    while queue:
+        _, cost, _, state = heappop(queue)
+        if is_goal(state):
+            return cost
+        if cost > best[state]:
+            continue
+        for neighbor, step in neighbors(state):
+            if cost + step < best.get(neighbor, cost + step + 1):
+                best[neighbor] = cost + step
+                estimate = cost + step + heuristic(neighbor)
+                heappush(queue, (estimate, cost + step, next(tie), neighbor))
+
+    return None

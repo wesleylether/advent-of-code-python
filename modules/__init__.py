@@ -11,7 +11,15 @@ from modules.hashing import md5
 from modules.math import *  # noqa: F403
 from modules.math import __all__ as _math
 from modules.parsing import blocks, digits, ints, lines, restore_first_line
-from modules.search import bfs, dijkstra, find_cycle, nth_state, shortest_distance
+from modules.search import (
+    a_star,
+    bfs,
+    dijkstra,
+    dijkstra_distances,
+    find_cycle,
+    nth_state,
+    shortest_distance,
+)
 
 __all__ = [
     *_data_structures,
@@ -20,10 +28,12 @@ __all__ = [
     "Flip",
     "Navigation",
     "Rotation",
+    "a_star",
     "bfs",
     "blocks",
     "digits",
     "dijkstra",
+    "dijkstra_distances",
     "find_cycle",
     "ints",
     "life_step",

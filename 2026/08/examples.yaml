@@ -1,0 +1,10 @@
+part_one:
+  - data: &data |
+      Seed: abcde
+      Password start: 60
+      Password length: 8
+    answer: dceacbed
+
+part_two:
+  - data: *data
+    answer: edebcaac

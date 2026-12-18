@@ -1,5 +1,5 @@
 from fractions import Fraction
-from math import sqrt
+from math import inf, sqrt
 from typing import Iterable, TypeVar
 
 from modules.data_structures.list import List
@@ -106,3 +106,47 @@ def solve_linear(
         rows[pivot] = row
 
     return {v: constant for v, (cs, constant) in rows.items() if len(cs) == 1}
+
+
+def min_cost_assignment(costs: list[list[int]]) -> int:
+    """Lowest total cost to give every row its own column (Hungarian algorithm).
+
+    `costs[row][column]`, with at most as many rows as columns. `math.inf` marks a pair
+    that is not allowed. Runs in O(rows² · columns), so hundreds of rows are fine.
+    """
+    rows, columns = len(costs), len(costs[0]) if costs else 0
+    row_potential, column_potential = [0] * (rows + 1), [0] * (columns + 1)
+    owner = [0] * (columns + 1)  # owner[c]: 1-based row on column c, 0 = free
+    for row in range(1, rows + 1):
+        owner[0], column = row, 0
+        slack, previous = [inf] * (columns + 1), [0] * (columns + 1)
+        used = [False] * (columns + 1)
+        while owner[column]:
+            used[column], current = True, owner[column]
+            delta, next_column = inf, 0
+            for c in range(1, columns + 1):
+                if used[c]:
+                    continue
+                reduced = (
+                    costs[current - 1][c - 1]
+                    - row_potential[current]
+                    - column_potential[c]
+                )
+                if reduced < slack[c]:
+                    slack[c], previous[c] = reduced, column
+                if slack[c] < delta:
+                    delta, next_column = slack[c], c
+            if delta == inf:
+                raise ValueError("No complete assignment exists")
+            for c in range(columns + 1):
+                if used[c]:
+                    row_potential[owner[c]] += delta
+                    column_potential[c] -= delta
+                else:
+                    slack[c] -= delta
+            column = next_column
+        while column:
+            owner[column] = owner[previous[column]]
+            column = previous[column]
+
+    return sum(costs[owner[c] - 1][c - 1] for c in range(1, columns + 1) if owner[c])
